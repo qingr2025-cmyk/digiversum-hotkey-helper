@@ -13,15 +13,6 @@
 
 扩展工具栏窗口可以调整字符间隔，范围 0–2000 毫秒，默认 60 毫秒。保存后 Edge 会重新加载扩展。
 
-## GitHub Actions
-
-推送到 `main` 会生成一个 Actions 快照，可在对应运行记录的 **Artifacts** 里下载，保留 90 天。推送新的 `v*` 标签会生成快照并把同一个 ZIP 附到中英双语 Release。
-
-```powershell
-git tag v1.2.1
-git push origin v1.2.1
-```
-
 ## 文件
 
 - `Digiversum-DOM-Helper/`：Edge 扩展源文件。
