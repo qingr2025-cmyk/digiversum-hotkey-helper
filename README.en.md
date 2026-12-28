@@ -13,15 +13,6 @@ This Microsoft Edge extension responds only to `1` on Digiversum pages. It reads
 
 Open the extension popup from the Edge toolbar to adjust the character interval from 0 to 2000 ms. The default is 60 ms. Saving reloads the extension.
 
-## GitHub Actions
-
-A push to `main` creates an Actions snapshot ZIP, available from that run's **Artifacts** section for 90 days. Pushing a new `v*` tag creates a snapshot and attaches the same ZIP to a bilingual Chinese and English Release.
-
-```powershell
-git tag v1.2.1
-git push origin v1.2.1
-```
-
 ## Files
 
 - `Digiversum-DOM-Helper/`: Edge extension source.
