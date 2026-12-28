@@ -13,15 +13,6 @@ Diese Microsoft-Edge-Erweiterung reagiert auf Digiversum-Seiten nur auf `1`. Sie
 
 Im Popup der Erweiterung in der Edge-Symbolleiste lässt sich der Zeichenabstand zwischen 0 und 2000 ms einstellen. Der Standardwert ist 60 ms. Beim Speichern wird die Erweiterung neu geladen.
 
-## GitHub Actions
-
-Ein Push auf `main` erstellt ein Actions-Snapshot-ZIP. Es ist im Bereich **Artifacts** des jeweiligen Laufs 90 Tage lang verfügbar. Ein neuer `v*`-Tag erstellt ein Snapshot und hängt dasselbe ZIP an ein Release mit chinesischen und englischen Hinweisen an.
-
-```powershell
-git tag v1.2.1
-git push origin v1.2.1
-```
-
 ## Dateien
 
 - `Digiversum-DOM-Helper/`: Quellcode der Edge-Erweiterung.
