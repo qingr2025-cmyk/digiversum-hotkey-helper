@@ -7,18 +7,11 @@ if not exist "%EDGE_EXE%" set "EDGE_EXE=%ProgramFiles%\Microsoft\Edge\Applicatio
 if not exist "%INSTALL_DIR%" mkdir "%INSTALL_DIR%"
 if errorlevel 1 goto install_failed
 
-copy /Y "%~dp0OCR-Hotkey-Helper.ps1" "%INSTALL_DIR%\OCR-Hotkey-Helper.ps1" >nul
-if errorlevel 1 goto install_failed
-copy /Y "%~dp0Atkinson-Glyph-Atlas.png" "%INSTALL_DIR%\Atkinson-Glyph-Atlas.png" >nul
-if errorlevel 1 goto install_failed
-copy /Y "%~dp0AtkinsonMono500.woff2" "%INSTALL_DIR%\AtkinsonMono500.woff2" >nul
-if errorlevel 1 goto install_failed
-copy /Y "%~dp0FONT-LICENSE-OFL.txt" "%INSTALL_DIR%\FONT-LICENSE-OFL.txt" >nul
-if errorlevel 1 goto install_failed
 xcopy /E /I /Y "%~dp0Digiversum-DOM-Helper" "%INSTALL_DIR%\Digiversum-DOM-Helper" >nul
 if errorlevel 1 goto install_failed
 copy /Y "%~dp0Start-Digiversum-Helper.bat" "%USERPROFILE%\Desktop\Start-Digiversum-Helper.bat" >nul
 if errorlevel 1 goto install_failed
+if exist "%INSTALL_DIR%\OCR-Hotkey-Helper.ps1" del /Q "%INSTALL_DIR%\OCR-Hotkey-Helper.ps1"
 
 if exist "%EDGE_EXE%" start "" "%EDGE_EXE%" "edge://extensions"
 explorer.exe "%INSTALL_DIR%\Digiversum-DOM-Helper"

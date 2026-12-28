@@ -11,6 +11,15 @@
 /Render-Atkinson-Glyphs-14.html
 /Render-Atkinson-Glyphs-Small.html
 
+# Retained local-only files from the retired OCR helper
+/OCR-Hotkey-Helper.ps1
+/Start-OCR-Hotkeys.bat
+/Atkinson-Glyph-Atlas.png
+/AtkinsonMono500.woff2
+/FONT-LICENSE-OFL.txt
+/Render-Atkinson-Glyphs.html
+/使用说明.md
+
 # Local archives and editor/OS files
 *.zip
 .DS_Store

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Digiversum DOM Text Helper",
   "version": "1.1.0",
-  "description": "Reads the visible Digiversum typing lesson spans and types them into the focused field.",
+  "description": "Press 1 on a Digiversum lesson page to send its visible lesson text.",
   "permissions": ["storage"],
   "action": {
     "default_title": "Digiversum 输入速度",

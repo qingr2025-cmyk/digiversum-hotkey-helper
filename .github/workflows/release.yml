@@ -31,14 +31,9 @@ jobs:
           $files = @(
             'Install-Helper.bat',
             'Start-Digiversum-Helper.bat',
-            'Start-OCR-Hotkeys.bat',
-            'OCR-Hotkey-Helper.ps1',
-            'Atkinson-Glyph-Atlas.png',
-            'AtkinsonMono500.woff2',
-            'FONT-LICENSE-OFL.txt',
-            'Render-Atkinson-Glyphs.html',
             'README.md',
-            '使用说明.md',
+            'README.en.md',
+            'README.de.md',
             'Digiversum-DOM-Helper'
           )
 
@@ -59,5 +54,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: Digiversum Helper ${{ github.ref_name }}
-          generate_release_notes: true
+          body: |
+            ## 中文
+            仅保留网页内的 `1` 键：在 Digiversum 练习页按 `1`，扩展读取当前可见练习文字并按设置的间隔输入。安装步骤见中文 README。
+
+            ## English
+            Only the page-level `1` key remains. Press `1` on a Digiversum lesson page to read and type the visible lesson text at the configured interval. See the English README for installation.
           files: ${{ env.PACKAGE_ZIP }}

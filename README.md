@@ -1,50 +1,29 @@
-# Digiversum Hotkey Helper
+# Digiversum 网页输入助手
 
-Windows helper for sending text from a Digiversum typing lesson and for OCR hotkeys.
+[English](README.en.md) · [Deutsch](README.de.md)
 
-## Requirements
+这是一个 Microsoft Edge 扩展，只在 Digiversum 网页中响应 `1`。它按网页 DOM 顺序读取可见的 `.tf-aktuell` 和 `.tf-rest` 文字，再发送到当前练习页面。
 
-- Windows with Windows PowerShell 5.1
-- Microsoft Edge
-- The included Atkinson Mono font file and glyph atlas
+## 安装
 
-## Setup
+1. 解压 Release ZIP，双击 `Install-Helper.bat`。
+2. Edge 会打开扩展管理页和扩展文件夹。启用“开发人员模式”，点“加载解压缩的扩展”，选择 `Digiversum-DOM-Helper`。首次需要手动加载一次。
+3. 以后从桌面启动 `Start-Digiversum-Helper.bat`，打开 Digiversum 练习页。
+4. 点击练习页面的目标区域，按 `1`。
 
-1. Extract the complete ZIP and double-click `Install-Helper.bat`. It copies the helper files to LocalAppData, creates a desktop launcher, and opens the Edge extension page and folder.
-2. In Edge, turn on **Developer mode**, choose **Load unpacked**, and select the `Digiversum-DOM-Helper` folder shown by Explorer. This is a one-time Edge setup step.
-3. Double-click the desktop `Start-Digiversum-Helper.bat` launcher. Keep its console open while using the global hotkeys.
-4. On the Digiversum lesson page, click the destination area and press `1`.
+扩展工具栏窗口可以调整字符间隔，范围 0–2000 毫秒，默认 60 毫秒。保存后 Edge 会重新加载扩展。
 
-The extension reads visible `.tf-aktuell` and `.tf-rest` lesson text from the page. Its toolbar popup lets you set the delay between characters from 0 to 2000 milliseconds; the default is 60 ms. Saving reloads the extension.
+## GitHub Actions
 
-## Hotkeys
-
-- `1`: Read the visible lesson text from the page and send it through the extension.
-- `2`: Capture the configured screen rectangle, recognize it, and type the result. Its recognition mode alternates between Atkinson glyph matching and Windows OCR.
-- `3`: Clear the local `captures` folder.
-- `Ctrl+C` in the helper console: Clear `captures` and exit.
-
-The OCR helper uses a fixed 60 ms character interval. Its capture coordinates and typing behavior are documented in [使用说明.md](使用说明.md).
-
-## Automatic snapshots and releases
-
-Pushing a commit to `main` builds a setup ZIP and uploads it as an Actions artifact snapshot. Open the run under **Actions** to download it. Snapshots are kept for 90 days.
-
-Pushing a new version tag such as `v1.1.1` builds the same ZIP, uploads a snapshot for that run, and attaches the ZIP to a GitHub Release. To publish a new version:
+推送到 `main` 会生成一个 Actions 快照，可在对应运行记录的 **Artifacts** 里下载，保留 90 天。推送新的 `v*` 标签会生成快照并把同一个 ZIP 附到中英双语 Release。
 
 ```powershell
-git tag v1.1.1
-git push origin v1.1.1
+git tag v1.2.1
+git push origin v1.2.1
 ```
 
-Use a new tag for each release. The existing `v1.1.0` release was published before this workflow was added.
+## 文件
 
-## Files
-
-- `Digiversum-DOM-Helper/`: Edge extension source.
-- `OCR-Hotkey-Helper.ps1`: Windows OCR and Atkinson glyph matching helper.
-- `Atkinson-Glyph-Atlas.png`: Glyph atlas used by the helper.
-- `AtkinsonMono500.woff2`: Font used to render the glyph atlas.
-- `FONT-LICENSE-OFL.txt`: SIL Open Font License for the included font.
-
-Local screenshots and browser profile data are intentionally excluded from Git.
+- `Digiversum-DOM-Helper/`：Edge 扩展源文件。
+- `Install-Helper.bat`：复制扩展并打开首次加载位置。
+- `Start-Digiversum-Helper.bat`：打开 Digiversum 练习页面。
