@@ -10,9 +10,10 @@ Windows helper for sending text from a Digiversum typing lesson and for OCR hotk
 
 ## Setup
 
-1. In Edge, open `edge://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select the `Digiversum-DOM-Helper` folder.
-2. Double-click `Start-OCR-Hotkeys.bat` to start the Windows OCR helper. Keep its console open while using the global hotkeys.
-3. On the Digiversum lesson page, click the destination area and press `1`.
+1. Extract the complete ZIP and double-click `Install-Helper.bat`. It copies the helper files to LocalAppData, creates a desktop launcher, and opens the Edge extension page and folder.
+2. In Edge, turn on **Developer mode**, choose **Load unpacked**, and select the `Digiversum-DOM-Helper` folder shown by Explorer. This is a one-time Edge setup step.
+3. Double-click the desktop `Start-Digiversum-Helper.bat` launcher. Keep its console open while using the global hotkeys.
+4. On the Digiversum lesson page, click the destination area and press `1`.
 
 The extension reads visible `.tf-aktuell` and `.tf-rest` lesson text from the page. Its toolbar popup lets you set the delay between characters from 0 to 2000 milliseconds; the default is 60 ms. Saving reloads the extension.
 
