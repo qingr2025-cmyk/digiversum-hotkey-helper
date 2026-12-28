@@ -26,6 +26,19 @@ The extension reads visible `.tf-aktuell` and `.tf-rest` lesson text from the pa
 
 The OCR helper uses a fixed 60 ms character interval. Its capture coordinates and typing behavior are documented in [使用说明.md](使用说明.md).
 
+## Automatic snapshots and releases
+
+Pushing a commit to `main` builds a setup ZIP and uploads it as an Actions artifact snapshot. Open the run under **Actions** to download it. Snapshots are kept for 90 days.
+
+Pushing a new version tag such as `v1.1.1` builds the same ZIP, uploads a snapshot for that run, and attaches the ZIP to a GitHub Release. To publish a new version:
+
+```powershell
+git tag v1.1.1
+git push origin v1.1.1
+```
+
+Use a new tag for each release. The existing `v1.1.0` release was published before this workflow was added.
+
 ## Files
 
 - `Digiversum-DOM-Helper/`: Edge extension source.

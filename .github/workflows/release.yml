@@ -1,0 +1,63 @@
+name: Build helper snapshot and release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Build setup ZIP
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $suffix = $env:GITHUB_REF_NAME
+          } else {
+            $suffix = "snapshot-$($env:GITHUB_SHA.Substring(0, 7))"
+          }
+
+          $zip = "Digiversum-Helper-Setup-$suffix.zip"
+          $files = @(
+            'Install-Helper.bat',
+            'Start-Digiversum-Helper.bat',
+            'Start-OCR-Hotkeys.bat',
+            'OCR-Hotkey-Helper.ps1',
+            'Atkinson-Glyph-Atlas.png',
+            'AtkinsonMono500.woff2',
+            'FONT-LICENSE-OFL.txt',
+            'Render-Atkinson-Glyphs.html',
+            'README.md',
+            '使用说明.md',
+            'Digiversum-DOM-Helper'
+          )
+
+          Compress-Archive -Path $files -DestinationPath $zip
+          "PACKAGE_ZIP=$zip" >> $env:GITHUB_ENV
+          "PACKAGE_SUFFIX=$suffix" >> $env:GITHUB_ENV
+
+      - name: Upload this run's snapshot
+        uses: actions/upload-artifact@v7
+        with:
+          name: Digiversum-Helper-Snapshot-${{ env.PACKAGE_SUFFIX }}
+          path: ${{ env.PACKAGE_ZIP }}
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish release and attach ZIP
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Digiversum Helper ${{ github.ref_name }}
+          generate_release_notes: true
+          files: ${{ env.PACKAGE_ZIP }}
