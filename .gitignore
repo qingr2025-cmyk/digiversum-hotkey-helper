@@ -1,0 +1,18 @@
+# Local screenshots and the temporary sequence-number file
+/captures/
+
+# Browser profile data: history, login databases, session state, and cookies
+/template-profile/
+
+# Experimental glyph atlas variants from OCR tuning
+/Atkinson-Glyph-Atlas-14.png
+/Atkinson-Glyph-Atlas-Small.png
+/Atkinson-J-Template.png
+/Render-Atkinson-Glyphs-14.html
+/Render-Atkinson-Glyphs-Small.html
+
+# Local archives and editor/OS files
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/

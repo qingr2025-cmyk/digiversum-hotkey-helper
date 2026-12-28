@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digiversum 输入速度</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", sans-serif; }
+    body { width: 280px; margin: 0; padding: 18px; color: #202124; }
+    h1 { margin: 0 0 14px; font-size: 17px; }
+    label { display: block; margin-bottom: 6px; font-size: 14px; }
+    input { box-sizing: border-box; width: 100%; padding: 9px; font-size: 16px; }
+    p { margin: 8px 0 14px; color: #5f6368; font-size: 12px; line-height: 1.5; }
+    button { width: 100%; padding: 10px; border: 0; border-radius: 6px; background: #1769aa; color: white; font-size: 14px; cursor: pointer; }
+    button:hover { background: #12558a; }
+    #status { min-height: 18px; margin-top: 10px; color: #137333; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Digiversum 输入速度</h1>
+  <label for="delay">每个字符间隔（毫秒）</label>
+  <input id="delay" type="number" min="0" max="2000" step="5" inputmode="numeric">
+  <p>数值越小，输入越快。范围：0–2000 毫秒。保存后会自动重新加载扩展。</p>
+  <button id="save" type="button">保存并重新加载 Edge 扩展</button>
+  <div id="status" role="status" aria-live="polite"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
