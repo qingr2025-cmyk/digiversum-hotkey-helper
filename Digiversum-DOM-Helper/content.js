@@ -32,11 +32,19 @@
       !nodes.some(other => other !== node && other.contains(node))
     );
 
-    return outerNodes
-      .map(node => node.textContent || '')
-      .join('')
+    const enterMarker = '\uE000';
+    const text = outerNodes.map(node => {
+      const copy = node.cloneNode(true);
+      copy.querySelectorAll('.tf-umbruch, br').forEach(marker => {
+        marker.replaceWith(enterMarker);
+      });
+      return copy.textContent || '';
+    }).join('');
+
+    return text
       .replace(/\s+/g, ' ')
-      .trim();
+      .trim()
+      .replace(new RegExp(` *${enterMarker} *`, 'g'), '\n');
   }
 
   function isEditable(element) {
@@ -75,7 +83,9 @@
   function dispatchLessonKey(target, character) {
     let code = 'Unidentified';
     let shiftKey = false;
-    if (character === ' ') {
+    if (character === '\n') {
+      code = 'Enter';
+    } else if (character === ' ') {
       code = 'Space';
     } else if (/^[a-z]$/i.test(character)) {
       code = `Key${character.toUpperCase()}`;
@@ -87,16 +97,18 @@
       shiftKey = character === 'Ö';
     }
 
+    const key = character === '\n' ? 'Enter' : character;
+    const keyCode = character === '\n' ? 13 : character.codePointAt(0);
     const options = {
-      key: character,
+      key,
       code,
       bubbles: true,
       cancelable: true,
       composed: true,
       shiftKey,
-      charCode: character.codePointAt(0),
-      keyCode: character.codePointAt(0),
-      which: character.codePointAt(0)
+      charCode: keyCode,
+      keyCode,
+      which: keyCode
     };
     target.dispatchEvent(new KeyboardEvent('keydown', options));
     target.dispatchEvent(new KeyboardEvent('keypress', options));

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Digiversum DOM Text Helper",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Press 1 on a Digiversum lesson page to send its visible lesson text.",
   "permissions": ["storage"],
   "action": {
