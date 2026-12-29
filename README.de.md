@@ -178,4 +178,8 @@ Dieses Projekt steht in keiner Verbindung zu Digiversum. Nur für persönliches 
 
 ## Lizenz
 
-Veröffentlicht unter der MIT-Lizenz. Siehe [LICENSE](LICENSE).
+Für dieses Repository wurde keine Open-Source-Lizenz hinzugefügt. Alle Rechte vorbehalten.
+
+- Nur für persönliches Lernen, Forschung und private Nutzung
+- Keine Weitergabe, Veröffentlichung geänderter Versionen oder kommerzielle Nutzung ohne Zustimmung des Autors
+- Vor Wiederverwendung von Code bitte den Autor kontaktieren
