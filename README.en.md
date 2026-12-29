@@ -1,4 +1,7 @@
-[中文](README.md) · [Deutsch](README.de.md)
+[中文](README.md) · [English](README.en.md) · [Deutsch](README.de.md)
+
+> **Documentation note**: The Chinese version of this documentation is the original and authoritative source. The English and German versions are AI-translated for reference only; in case of any semantic discrepancy, the Chinese version prevails.
+
 
 # Digiversum DOM Text Helper
 
