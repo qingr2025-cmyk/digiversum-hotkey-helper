@@ -1,20 +1,196 @@
-# Digiversum Web Typing Helper
-
 [中文](README.md) · [Deutsch](README.de.md)
 
-This Microsoft Edge extension responds only to `1` on Digiversum pages. It reads visible `.tf-aktuell` and `.tf-rest` text in DOM order and sends it to the focused lesson page.
+# Digiversum DOM Text Helper
 
-## Install
+A browser extension for the [Digiversum](https://app.digiversum.at) learning platform. Provides auto-typing, automatic result-screen advancing, and continuous multi-level / multi-exercise execution for typing exercises and bundled games.
 
-1. Extract the Release ZIP and double-click `Install-Helper.bat`.
-2. Edge opens the extensions page and the extension folder. Turn on Developer mode, choose **Load unpacked**, and select `Digiversum-DOM-Helper`. This manual load is required once.
-3. After that, launch `Start-Digiversum-Helper.bat` from the Desktop to open the Digiversum lesson page.
-4. Click the destination area in the lesson and press `1`.
+---
 
-Open the extension popup from the Edge toolbar to adjust the character interval from 0 to 2000 ms. The default is 60 ms. Saving reloads the extension.
+## Features
 
-## Files
+### Auto-typing
+- **Regular text exercises** — auto-typing, result screens, retries, next exercise
+- **New-key exercises** — detects target symbols and sends the correct key + modifiers
+- **Wörterregen** — auto-typing and automatic level-complete handling
+- **Duell** — auto-typing and automatic next-round handling
+- **Tresor knacken** — records the light sequence and replays it automatically
 
-- `Digiversum-DOM-Helper/`: Edge extension source.
-- `Install-Helper.bat`: copies the extension and opens its first-load location.
-- `Start-Digiversum-Helper.bat`: opens the Digiversum lesson page.
+### Shortcuts
+
+| Key | Action |
+|---|---|
+| `1` | Type the current part |
+| `2` | Type all parts of the current exercise |
+| `3` | Continuous mode: type, advance results, and continue to the next exercise |
+| `Space` | Stop the running automation |
+
+### Settings panel
+- Delay between characters (0–2000 ms)
+- Keyboard layout (German QWERTZ / US QWERTY)
+- Per-shortcut enable / disable toggles
+- Space-to-stop toggle
+- Recent activity log (copy / clear)
+
+---
+
+## Installation
+
+### Edge / Chrome / other Chromium browsers
+
+1. Go to [Releases](../../releases) and download the latest `digiversum-helper-vX.Y.Z.zip`
+2. Extract it to a fixed directory
+3. Open `edge://extensions` (or `chrome://extensions`)
+4. Enable **Developer mode**
+5. Click **Load unpacked** and select the extracted directory containing `manifest.json`
+6. Open `app.digiversum.at` and click the extension icon to configure
+
+### From source
+
+```bash
+git clone https://github.com/<your-username>/digiversum-helper.git
+```
+
+In the extensions page click **Load unpacked** and select the `digiversum-helper/` directory.
+
+---
+
+## Usage
+
+1. Open any Digiversum exercise or game
+2. Click the extension icon and confirm the keyboard layout is **German QWERTZ** (default)
+3. Press a number key to start automation:
+   - **Regular exercises**: `1` current part, `2` all parts, `3` finish and go to next
+   - **Wörterregen / Duell / Tresor**: `3` to start
+4. Press **Space** to stop
+5. Check the activity log for progress, levels passed, and errors
+
+### Suggested delays
+
+| Scenario | Value (ms) |
+|---|---|
+| Regular text exercises | 40–60 |
+| New-key exercises | 60 |
+| Wörterregen | 20–40 |
+| Duell | 15–30 |
+| Tresor | 80–120 |
+
+The value in **Delay between characters (ms)** is used as-is. Duell enforces a 15 ms minimum.
+
+---
+
+## Keyboard layout
+
+Digiversum is designed for German QWERTZ. Key differences vs. US QWERTY:
+
+| Character | German QWERTZ physical key | US QWERTY physical key |
+|---|---|---|
+| `z` | `KeyY` | `KeyZ` |
+| `y` | `KeyZ` | `KeyY` |
+
+The extension dispatches `KeyboardEvent.code` according to the selected layout. Default is German QWERTZ; switchable from the popup.
+
+---
+
+## Log
+
+The popup shows a **Recent activity log** recording key steps. Example format:
+
+```text
+18:39:26 [INFO] 开始 Tresor knacken 自动玩。
+18:39:26 [INFO] 按空格开始新序列。
+18:39:26 [INFO] k1 亮起：t=Q
+18:39:27 [INFO] k2 亮起：t=M
+18:39:28 [INFO] k3 亮起：t=S
+18:39:29 [INFO] 重放序列（3 项）：k1(Q) → k2(M) → k3(S)
+18:39:29 [INFO] 发送 "Q"
+18:39:29 [INFO] 发送 "M"
+18:39:29 [INFO] 发送 "S"
+```
+
+Use the **Copy log** button to export it when reporting issues.
+
+---
+
+## FAQ
+
+### Pressing 3 does nothing
+- Confirm the extension is enabled
+- Confirm the page was refreshed after loading or updating the extension
+- Confirm the shortcut is enabled in the settings panel
+- Check the log for error messages
+
+### A character won't type
+- Check the keyboard layout setting
+- On German QWERTZ the physical keys for `z` and `y` are swapped
+
+### Result screen not advancing
+- The extension sends 3 rounds × 3 `Enter` presses; it stops with an error if all fail
+- Check for other open dialogs on the page
+
+### Account safety
+- The extension only dispatches keyboard events on the page; it does not modify requests or read account data
+- Typing speed depends on the configured delay
+- Keep delay ≥ 15 ms and avoid long unattended runs
+
+### Disable a shortcut
+Open the popup, uncheck the corresponding option, and save.
+
+---
+
+## Permissions
+
+Declared in `manifest.json`:
+
+| Permission | Purpose |
+|---|---|
+| `storage` | Store local settings (delay, shortcut toggles, layout, logs) |
+| `https://app.digiversum.at/*` | Inject the automation script into Digiversum pages |
+
+No network-request permission. No data is sent to any server. No pages other than Digiversum are accessed.
+
+---
+
+## File structure
+
+```text
+digiversum-helper/
+├─ manifest.json    Extension manifest (version, permissions, content script)
+├─ popup.html       Settings panel UI
+├─ popup.js         Settings panel logic
+├─ content.js       Core automation logic injected into pages
+├─ LICENSE          License
+├─ README.md        Chinese documentation
+├─ README.en.md     English documentation
+└─ README.de.md     German documentation
+```
+
+---
+
+## Changelog
+
+See the [Releases](../../releases) page for full history.
+
+### v1.1.0
+- Added auto-play for Wörterregen, Duell, and Tresor knacken
+- Added keyboard layout setting (German QWERTZ / US QWERTY)
+- Fixed `z`/`y` physical key mapping on German layout
+- Result screen advance key changed to `Enter`
+- Recognises milestone dialog (Level 5 Meilenstein)
+- Fixed event dispatch inside `inert` containers
+- Unified typing speed setting across all modes
+
+---
+
+## Disclaimer
+
+This project is not affiliated with Digiversum. For personal study and technical research only.
+
+- The author is not responsible for any consequences of using this extension
+- Check your school's or institution's policy before use
+- If requested by the platform, this project will be removed promptly
+
+---
+
+## License
+
+Licensed under the MIT License. See [LICENSE](LICENSE).
