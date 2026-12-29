@@ -165,20 +165,6 @@ digiversum-helper/
 
 ---
 
-## Changelog
-
-Vollständige Historie auf der [Releases](../../releases)-Seite.
-
-### v1.1.0
-- Automatik für Wörterregen, Duell und Tresor knacken hinzugefügt
-- Tastaturlayout-Einstellung (Deutsch QWERTZ / US QWERTY)
-- Zuordnung von `z`/`y` auf physische Tasten im deutschen Layout korrigiert
-- Weiter-Taste auf Ergebnis-Seiten auf `Enter` umgestellt
-- Meilenstein-Dialog (Level 5 Meilenstein) wird erkannt
-- Ereignisversand in `inert`-Containern korrigiert
-- Einheitliche Tippgeschwindigkeit für alle Modi
-
----
 
 ## Haftungsausschluss
 
