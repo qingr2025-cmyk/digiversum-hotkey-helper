@@ -166,20 +166,6 @@ digiversum-helper/
 
 ---
 
-## 更新日志
-
-完整记录见 [Releases](../../releases) 页面。
-
-### v1.1.0
-- 新增 Wörterregen、Duell、Tresor knacken 三个游戏的自动玩
-- 新增键盘布局设置（德语 QWERTZ / 美式 QWERTY）
-- 修正德语布局下 `z`/`y` 的物理键位映射
-- 结算页继续键改为 `Enter`
-- 支持里程碑对话框（Level 5 Meilenstein）的识别
-- 修正 `inert` 容器内的事件派发
-- 统一各模式的打字速率设置
-
----
 
 ## 免责声明
 
