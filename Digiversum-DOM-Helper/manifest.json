@@ -1,12 +1,23 @@
 {
   "manifest_version": 3,
   "name": "Digiversum DOM Text Helper",
-  "version": "1.1.1",
-  "description": "Press 1 on a Digiversum lesson page to send its visible lesson text.",
+  "version": "1.2.0",
+  "description": "Digiversum typing helper with auto-play for exercises, Wörterregen, Duell, Rennen, Tresor knacken and Blitzwissen.",
   "permissions": ["storage"],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "action": {
-    "default_title": "Digiversum 输入速度",
-    "default_popup": "popup.html"
+    "default_title": "Digiversum 设置",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
   },
   "content_scripts": [
     {
