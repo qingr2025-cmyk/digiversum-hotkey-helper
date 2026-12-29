@@ -1,4 +1,7 @@
-[中文](README.md) · [English](README.en.md)
+[中文](README.md) · [English](README.en.md) · [Deutsch](README.de.md)
+
+> **Dokumentationshinweis**: Die chinesische Fassung ist die ursprüngliche und maßgebliche Quelle. Die englische und deutsche Fassung wurden zu Referenzzwecken mit KI übersetzt; bei inhaltlichen Abweichungen gilt die chinesische Fassung.
+
 # Digiversum DOM Text Helper
 
 Browsererweiterung für die Lernplattform [Digiversum](https://app.digiversum.at). Bietet automatisches Tippen, automatisches Weiterblättern auf Ergebnis-Seiten und durchgehendes Ausführen über mehrere Übungen und Level hinweg – für Tipp-Übungen und die zugehörigen Mini-Spiele.
