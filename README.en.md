@@ -166,21 +166,6 @@ digiversum-helper/
 
 ---
 
-## Changelog
-
-See the [Releases](../../releases) page for full history.
-
-### v1.1.0
-- Added auto-play for Wörterregen, Duell, and Tresor knacken
-- Added keyboard layout setting (German QWERTZ / US QWERTY)
-- Fixed `z`/`y` physical key mapping on German layout
-- Result screen advance key changed to `Enter`
-- Recognises milestone dialog (Level 5 Meilenstein)
-- Fixed event dispatch inside `inert` containers
-- Unified typing speed setting across all modes
-
----
-
 ## Disclaimer
 
 This project is not affiliated with Digiversum. For personal study and technical research only.
