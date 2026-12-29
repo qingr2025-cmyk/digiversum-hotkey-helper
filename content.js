@@ -167,9 +167,43 @@
       shiftKey = character !== lower;
     } else if (/^[0-9]$/.test(character)) {
       code = 'Digit' + character;
-    } else if (character === 'ö' || character === 'Ö') {
-      code = 'Semicolon';
-      shiftKey = character === 'Ö';
+    } else {
+      const map = {
+        'ä': { code: 'Quote', shift: false },
+        'Ä': { code: 'Quote', shift: true },
+        'ö': { code: 'Semicolon', shift: false },
+        'Ö': { code: 'Semicolon', shift: true },
+        'ü': { code: 'BracketLeft', shift: false },
+        'Ü': { code: 'BracketLeft', shift: true },
+        'ß': { code: 'Minus', shift: false },
+        'ẞ': { code: 'Minus', shift: true },
+        ',': { code: 'Comma', shift: false },
+        ';': { code: 'Comma', shift: true },
+        '.': { code: 'Period', shift: false },
+        ':': { code: 'Period', shift: true },
+        '-': { code: 'Slash', shift: false },
+        '_': { code: 'Slash', shift: true },
+        '?': { code: 'Minus', shift: true },
+        '!': { code: 'Digit1', shift: true },
+        '"': { code: 'Digit2', shift: true },
+        '§': { code: 'Digit3', shift: true },
+        '%': { code: 'Digit5', shift: true },
+        '&': { code: 'Digit6', shift: true },
+        '/': { code: 'Digit7', shift: true },
+        '(': { code: 'Digit8', shift: true },
+        ')': { code: 'Digit9', shift: true },
+        '=': { code: 'Digit0', shift: true },
+        '+': { code: 'BracketRight', shift: false },
+        '*': { code: 'BracketRight', shift: true },
+        '#': { code: 'Backslash', shift: false },
+        '<': { code: 'IntlBackslash', shift: false },
+        '>': { code: 'IntlBackslash', shift: true }
+      };
+      const m = map[character];
+      if (m) {
+        code = m.code;
+        shiftKey = m.shift;
+      }
     }
 
     const key = character === '\n' ? 'Enter' : character;
@@ -1152,7 +1186,10 @@
     let legacyKeyCode = 0;
     let legacyCharCode = 0;
 
-    if (character === '\n') {
+    if (character === '\b') {
+      code = 'Backspace';
+      legacyKeyCode = 8;
+    } else if (character === '\n') {
       code = 'Enter';
       legacyKeyCode = 13;
       legacyCharCode = 13;
@@ -1194,7 +1231,7 @@
       }
     }
 
-    const keyName = character === '\n' ? 'Enter' : character;
+    const keyName = character === '\b' ? 'Backspace' : character === '\n' ? 'Enter' : character;
     const build = type => {
       const evt = new KeyboardEvent(type, {
         key: keyName,
@@ -1218,7 +1255,7 @@
     };
 
     target.dispatchEvent(build('keydown'));
-    target.dispatchEvent(build('keypress'));
+    if (character !== '\b') target.dispatchEvent(build('keypress'));
     target.dispatchEvent(build('keyup'));
   }
 
@@ -1346,12 +1383,19 @@
   }
 
   // ============================================================
-  //  Duell 自动玩（对战打字游戏）
+  //  Duell / Rennen 自动玩（对战/竞速打字游戏）
   // ============================================================
 
   function isDuellActive() {
     return !!document.querySelector('.sp-duell') ||
-           !!document.querySelector('.duell-feld');
+           !!document.querySelector('.duell-feld') ||
+           !!document.querySelector('.sp-rennen');
+  }
+
+  function getRaceGameName() {
+    const h1 = document.querySelector('.tf-kopf h1');
+    const title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
+    return title || 'Duell';
   }
 
   function ensureDuellFocus() {
@@ -1381,9 +1425,10 @@
     if (typing) return;
     typing = true;
     stopRequested = false;
+    const gameName = getRaceGameName();
     try {
       const typeDelayMs = await readTypeDelay();
-      logEvent('开始 Duell 自动输入。');
+      logEvent('开始 ' + gameName + ' 自动输入。');
       let loopGuard = 0;
       let totalTyped = 0;
       let levelsPassed = 0;
@@ -1394,7 +1439,7 @@
 
         if (isWoerterResultScreenVisible()) {
           const levelLabel = readWoerterLevelLabel();
-          logEvent('Duell 结算页：' + (levelLabel || '未知关卡') + '，用回车继续。');
+          logEvent(gameName + ' 结算页：' + (levelLabel || '未知关卡') + '，用回车继续。');
 
           let advanced = false;
           for (let round = 1; round <= WOERTER_SPACE_ROUNDS && !stopRequested; round++) {
@@ -1403,7 +1448,7 @@
               dispatchWoerterKey(document, '\n');
               await new Promise(r => setTimeout(r, WOERTER_SPACE_GAP_MS));
             }
-            logEvent('Duell 结算页第 ' + round + '/' + WOERTER_SPACE_ROUNDS +
+            logEvent(gameName + ' 结算页第 ' + round + '/' + WOERTER_SPACE_ROUNDS +
               ' 轮：已派发 ' + WOERTER_SPACE_PER_ROUND + ' 次回车。');
             advanced = await waitForWoerterLevelGone(WOERTER_ROUND_WAIT_MS);
             if (advanced) {
@@ -1421,13 +1466,13 @@
             continue;
           }
 
-          logEvent('Duell 结算页无法通过，停止。', 'error');
-          showStatus('Duell 结算页无法通过。', true);
+          logEvent(gameName + ' 结算页无法通过，停止。', 'error');
+          showStatus(gameName + ' 结算页无法通过。', true);
           break;
         }
 
         if (!isDuellActive()) {
-          logEvent('Duell 页面消失，共通过 ' + levelsPassed + ' 局。');
+          logEvent(gameName + ' 页面消失，共通过 ' + levelsPassed + ' 局。');
           break;
         }
 
@@ -1454,14 +1499,14 @@
         await new Promise(r => setTimeout(r, effDelay));
       }
 
-      logEvent('Duell 结束，共输入 ' + totalTyped + ' 字符，通过 ' + levelsPassed + ' 局。');
-      showStatus('Duell：' + totalTyped + ' 字符 / ' + levelsPassed + ' 局');
+      logEvent(gameName + ' 结束，共输入 ' + totalTyped + ' 字符，通过 ' + levelsPassed + ' 局。');
+      showStatus(gameName + '：' + totalTyped + ' 字符 / ' + levelsPassed + ' 局');
     } catch (e) {
       if (stopRequested) {
-        logEvent('Duell 被停止。', 'warn');
+        logEvent(gameName + ' 被停止。', 'warn');
         showStatus('Stopped by Space.');
       } else {
-        logEvent('Duell 出错：' + e.message, 'error');
+        logEvent(gameName + ' 出错：' + e.message, 'error');
         showStatus(e.message, true);
       }
     } finally {
@@ -1472,9 +1517,6 @@
 
   // ============================================================
   //  Tresor knacken 自动玩（记忆序列 / Simon-Says）
-  //   - 只记 data-z='an' 的序列项；dran / falsch / zu 跳过
-  //   - 按 kappe 显示的字符（L/G/R/Z...）重放，避免布局/位置混淆
-  //   - 每发一个键检查 falsch，按错立刻停
   // ============================================================
 
   function isTresorActive() {
@@ -1593,7 +1635,7 @@
           logEvent('Tresor 状态：' + status);
           lastStatus = status;
           idleLoops = 0;
-          replayAttempted = false;   // ★ 状态变化时允许下一轮重放
+          replayAttempted = false;
         } else {
           idleLoops++;
         }
@@ -1625,7 +1667,7 @@
           replayAttempted = true;
 
           const seq = sequence.slice();
-          sequence = [];   // ★ 立即清空原数组，等下一轮重新记录
+          sequence = [];
           logEvent('重放序列（' + seq.length + ' 项）：' +
             seq.map(ev => 'k' + (ev.index + 1) + '(' + ev.text + ')').join(' → '));
 
@@ -1696,6 +1738,980 @@
   }
 
   // ============================================================
+  //  Blitzwissen 自动玩（本地词库 + 奥地利菜专库 + 括号过滤 + 维基兜底）
+  // ============================================================
+
+  const BLITZWISSEN_WORDS = {
+    schwimmbad: [
+      'Becken','Sprungturm','Rutsche','Liegewiese','Umkleide','Schwimmbrille','Badekappe','Schwimmflügel','Duschen','Kiosk','Pommes','Eis','Handtuch','Badeanzug','Sprungbrett','Kassa','Schließfach','Wasserball','Luftmatratze','Schwimmreifen','Chlor','Sauna','Whirlpool','Wellenbad','Planschbecken','Kinderbecken','Fliesen','Sonnenschirm','Bademeister','Wasserrutsche','Startblock','Schwimmweste','Kälte','Bahnen','Schwimmkurs'
+    ],
+    musikstile: [
+      'Jazz','Rock','Pop','Blues','Soul','Techno','Klassik','Oper','Walzer','Polka','Reggae','Punk','Metal','Folk','Schlager','Hiphop','Country','Funk','Disco','House','Swing','Chanson','Tango','Salsa','Samba','Rap','Dubstep','Ska','Gospel','Musical','Operette'
+    ],
+    filmgenres: [
+      'Krimi','Komödie','Western','Drama','Thriller','Horror','Musical','Märchen','Doku','Action','Abenteuer','Fantasy','Trickfilm','Animationsfilm','Liebesfilm','Kriegsfilm','Historienfilm','Science-Fiction','Sportfilm','Familienfilm','Mystery','Satire','Groteske','Parodie','Biopic','Kinderfilm'
+    ],
+    werkzeuge: [
+      'Hammer','Zange','Schraubenzieher','Säge','Bohrer','Feile','Meißel','Hobel','Schraubenschlüssel','Wasserwaage','Maßband','Axt','Beil','Leiter','Schere','Pinsel','Schleifpapier','Akkuschrauber','Kneifzange','Lötkolben','Nagel','Schraube','Dübel','Spachtel','Pinzette','Rohrzange','Sägeblatt','Stemmeisen','Fuchsschwanz'
+    ],
+    schulsachen: [
+      'Heft','Stift','Lineal','Radiergummi','Tafel','Kreide','Rucksack','Mäppchen','Schere','Kleber','Zirkel','Buch','Atlas','Füller','Filzstift','Taschenrechner','Block','Ordner','Schultasche','Bleistift','Anspitzer','Kugelschreiber','Klebestift','Notizbuch','Hefter','Pinsel','Wasserfarbe','Malblock','Federmäppchen'
+    ],
+    gewuerze: [
+      'Salz','Pfeffer','Zimt','Paprika','Curry','Kümmel','Oregano','Thymian','Basilikum','Majoran','Vanille','Ingwer','Muskat','Lorbeer','Nelke','Kurkuma','Chili','Anis','Dill','Rosmarin','Safran','Wacholder','Koriander','Estragon','Piment','Kardamom','Senf','Sesam','Mohn','Fenchel','Sumach'
+    ],
+    backwaren: [
+      'Brot','Semmel','Brezel','Croissant','Strudel','Krapfen','Kipferl','Zopf','Baguette','Fladen','Weckerl','Striezel','Kuchen','Torte','Muffin','Keks','Plunder','Gugelhupf','Ciabatta','Bagel','Laugenstange','Stollen','Berliner','Donut','Brioche','Focaccia','Pretzel','Fougasse'
+    ],
+    kaesesorten: [
+      'Emmentaler','Gouda','Edamer','Brie','Camembert','Parmesan','Mozzarella','Feta','Bergkäse','Tilsiter','Harzer','Limburger','Gorgonzola','Romadur','Butterkäse','Cheddar','Ricotta','Mascarpone','Raclette','Bergkäse','Appenzeller','Tête','Provolone','Halloumi','Roquefort','Manchego','Pecorino'
+    ],
+    fische: [
+      'Forelle','Hecht','Karpfen','Barsch','Aal','Lachs','Hering','Makrele','Thunfisch','Zander','Saibling','Scholle','Seezunge','Dorsch','Sardine','Sardelle','Stör','Wels','Schleie','Brasse','Rotauge','Döbel','Kabeljau','Tintenfisch','Stint','Renke','Äsche','Lachsforelle','Goldfisch','Piranha','Hai','Rochen','Hummer','Krabbe'
+    ],
+    fluesse: [
+      'Donau','Rhein','Elbe','Oder','Weser','Isar','Inn','Mosel','Main','Ems','Save','Drau','Mur','Enns','Traun','Ill','Salzach','Ruhr','Neckar','Spree','Havel','Saale','Lech','Nil','Amazonas','Mississippi','Ganges','Themse','Seine','Loire','Rhône','Po','Tiber','Ebro','Tejo','Wolga','Dnepr','Don','Jangtse','Mekong','Indus','Euphrat','Tigris','Niger','Kongo','Sambesi','Orinoco','Yukon','Hudson','Missouri'
+    ],
+    berge: [
+      'Zugspitze','Großglockner','Watzmann','Matterhorn','Eiger','Mönch','Jungfrau','Dachstein','Ortler','Triglav','Olymp','Everest','Kilimandscharo','Ararat','Ätna','Vesuv','Hochkönig','Mont','Blanc','Elbrus','Aconcagua','Kasbek','Montblanc','Schneeberg','Schöckl','Hochschwab','Wetterstein','Karwendel','Glockner','Nanga','Parbat','Kanchenjunga'
+    ],
+    meere: [
+      'Atlantik','Pazifik','Indik','Arktik','Nordsee','Ostsee','Mittelmeer','Schwarzes','Meer','Karibik','Adria','Ägäis','Ozean','Roter','Meer','Kaspisches','Meer','Baltikum','Sargasso','Tasmansee','Ostchinesisch','Golf','Bucht','Fjord','Ärmelkanal'
+    ],
+    sportgeraete: [
+      'Ball','Schläger','Netz','Hantel','Reck','Barren','Stange','Matte','Pferd','Ringe','Seil','Trampolin','Schwebebalken','Puck','Stock','Tor','Helm','Ski','Hürde','Speer','Diskus','Kugel','Keule','Degen','Bogen','Pfeil','Gewicht','Schaukel','Kette','Bank','Schwimmflosse'
+    ],
+    brettspiele: [
+      'Schach','Dame','Mensch','Monopoly','Memory','Domino','Mühle','Halma','Quartett','Scrabble','Uno','Poker','Skat','Bridge','Canasta','Schnapsen','Tarock','Backgammon','Kniffel','Risiko','Puzzle','Würfel','Karten','Kreisel','Jenga','Activity','Pictionary','Stadt','Land','Fluss','Wer','wird','Millionär','Ludo','Halma'
+    ],
+    schiffe: [
+      'Fähre','Kutter','Segelschiff','Frachter','Tanker','Kreuzer','Dampfer','Ruderboot','Floß','Kanu','Kajak','Schlepper','Yacht','Katamaran','Fregatte','Zerstörer','Korvette','Galeere','Schoner','Ozeanriese','U-Boot','Schiffe','Barke','Schaluppe','Kahn','Gondel','Jolle','Trawler','Containerschiff','Segelboot'
+    ],
+    automarken: [
+      'Audi','BMW','Opel','Ford','Fiat','Skoda','Seat','Volvo','Toyota','Honda','Mazda','Renault','Peugeot','Citroen','Mercedes','Porsche','Tesla','Kia','Hyundai','Dacia','Lada','Mini','Jeep','Subaru','Suzuki','Nissan','Mitsubishi','Lexus','Jaguar','Saab','Alfa','Lancia','Dodge','Chevrolet','Cadillac','Ferrari','Lamborghini','Bugatti','Maserati'
+    ],
+    planeten: [
+      'Merkur','Venus','Erde','Mars','Jupiter','Saturn','Uranus','Neptun','Pluto','Mond','Sonne','Ceres','Eris','Titan','Phobos','Deimos','Europa','Ganymed','Kallisto','Io','Charon','Komet','Asteroid','Meteor','Sterne','Galaxie','Nebel'
+    ],
+    kontinente: [
+      'Europa','Asien','Afrika','Amerika','Australien','Antarktis','Ozeanien','Nordamerika','Südamerika','Eurasien','Afrikanisch','Arktis','Kontinent','Erdteil','Grönland','Madagaskar','Neuguinea','Tasmanien'
+    ],
+    edelsteine: [
+      'Diamant','Rubin','Saphir','Smaragd','Perle','Opal','Topas','Amethyst','Turmalin','Achat','Jade','Karneol','Onyx','Granat','Aquamarin','Bernstein','Koralle','Malachit','Lapislazuli','Türkis','Citrin','Jaspis','Obsidian','Moosachat','Rosenquarz','Zirkon','Tigerauge','Chalzedon','Peridot'
+    ],
+    sprachen: [
+      'Deutsch','Englisch','Französisch','Spanisch','Italienisch','Russisch','Chinesisch','Japanisch','Arabisch','Türkisch','Griechisch','Latein','Portugiesisch','Niederländisch','Schwedisch','Polnisch','Ungarisch','Tschechisch','Hindi','Koreanisch','Suaheli','Dänisch','Norwegisch','Finnisch','Kroatisch','Serbisch','Bulgarisch','Rumänisch','Hebräisch','Persisch','Thai','Vietnamesisch'
+    ],
+    winter: [
+      'Ski','Schi','Schlitten','Schneemann','Schneeball','Schneeflocke','Schnee','Eis',
+      'Eiszapfen','Piste','Lift','Iglu','Glühwein','Mütze','Schal','Handschuhe','Stiefel',
+      'Winterjacke','Skibrille','Helm','Stöcke','Snowboard','Skifahren','Snowboarden',
+      'Rodeln','Rodelbahn','Bobfahren','Skispringen','Langlauf','Biathlon','Curling',
+      'Eishockey','Eiskunstlauf','Schlittschuh','Schneeschuh','Gletscher','Freeride',
+      'Funpark','Skipass','Skilift','Kufe','Kälte','Frost','Glatteis','Winterreifen',
+      'Thermoskanne','Kamin','Ofen','Eisbahn','Schneeschaufel','Skihütte','Almhütte',
+      'Heizung','Decke','Tee','Kakao','Punsch','Lebkuchen'
+    ],
+    eissorten: [
+      'Vanille','Schokolade','Schoko','Erdbeere','Zitrone','Stracciatella','Pistazie',
+      'Haselnuss','Nougat','Karamell','Mango','Kaffee','Mokka','Minze','Himbeere',
+      'Joghurt','Banane','Kirsche','Nuss','Tiramisu','Zimt','Maracuja','Waldmeister',
+      'Cookies','Keks','Sahne','Malaga','Mandel','Walnuss','Brombeere','Heidelbeere',
+      'Apfel','Birne','Orange','Krokant','Marzipan','Rum','Lakritz','Honig','Sorbet',
+      'Frucht','Pfirsich','Kokos','Aprikose','Mascarpone','Snickers','Toffee'
+    ],
+    haushaltsgeraete: [
+      'Herd','Ofen','Backofen','Mixer','Toaster','Föhn','Radio','Lampe','Fernseher',
+      'Kühlschrank','Gefrierschrank','Mikrowelle','Waschmaschine','Trockner',
+      'Geschirrspüler','Staubsauger','Bügeleisen','Wasserkocher','Kaffeemaschine',
+      'Ventilator','Dunstabzug','Pürierstab','Küchenmaschine','Waage','Wecker'
+    ],
+    oesterreichische_speisen: [
+      'Schnitzel','Wiener','Tafelspitz','Gulasch','Rindsgulasch','Erdäpfelgulasch',
+      'Kaiserschmarrn','Schmarren','Apfelstrudel','Topfenstrudel','Millirahmstrudel',
+      'Germknödel','Semmelknödel','Leberknödel','Grießnockerl','Grießnockerlsuppe',
+      'Käsespätzle','Spätzle','Kasspatzen','Kasnudeln','Kärntner','Brettljause',
+      'Jause','Liptauer','Powidltascherl','Palatschinken','Buchteln','Marillenknödel',
+      'Topfenknödel','Zwetschkenknödel','Mohnnudeln','Sterz','Tirschen','Brenntar',
+      'Bauernkrapfen','Krapfen','Faschingskrapfen','Punschkrapfen','Sachertorte',
+      'Linzer','Linzertorte','Esterházytorte','Salzburger','Nockerl','Schlutzkrapfen',
+      'Grösti','Erdäpfelsalat','Kartoffelsalat','Erdäpfelpuffer','Krautsalat',
+      'Rotkraut','Blaukraut','Selchfleisch','Geselchtes','Speck','Grammelschmalz',
+      'Griebenschmalz','Leberkäse','Käsekrainer','Frankfurter','Burenwurst',
+      'Debreziner','Waldviertler','Bratwurst','Backhendl','Hendl','Huhn',
+      'Forelle','Saibling','Karpfen','Zander','Kren','Senf','Kürbiskernöl',
+      'Kernöl','Frittaten','Frittatensuppe','Leberknödelsuppe','Rindsuppe',
+      'Gemüsesuppe','Kürbiskernsuppe','Knoblauchsuppe','Spargel','Spargelsuppe',
+      'Erbsensuppe','Bohnensuppe','Linsensuppe','Kartoffelsuppe','Gulaschsuppe',
+      'Bohnensalat','Erbsensalat','Gurkensalat','Paradeiser','Erdäpfel','Kartoffel',
+      'Kraut','Semmel','Weckerl','Laibchen','Stangerl','Salzstangerl','Kornspitz',
+      'Brot','Baguette','Toast','Gugelhupf','Reindling','Striezel','Brioche',
+      'Kipferl','Vanillekipferl','Linzer Augen','Spitzbuben','Husarenkrapfen',
+      'Mürbchen','Biskuit','Schaumrolle','Schneeballen','Strauben','Kiachln',
+      'Zelten','Pofesen','Germteig','Milchrahmstrudel','Kaiserspitz','Kaiserschmarren',
+      'Marillenpalatschinken','Topfenpalatschinken','Mohnpalatschinken','Grieß-Palatschinken'
+    ],
+    insekten: [
+      'Biene','Wespe','Hornisse','Hummel','Ameise','Fliege','Mücke','Bremse',
+      'Käfer','Marienkäfer','Maikäfer','Hirschkäfer','Mistkäfer','Laufkäfer',
+      'Borkenkäfer','Rüsselkäfer','Blattkäfer','Schmetterling','Falter','Raupe',
+      'Libelle','Heuschrecke','Grille','Zikade','Ohrwurm','Schabe','Kakerlake',
+      'Termite','Laus','Floh','Wanze','Bettwanze','Feuerwanze','Wasserläufer',
+      'Rückenschwimmer','Taumelkäfer','Schwimmkäfer','Skorpion','Spinne',
+      'Kreuzspinne','Vogelspinne','Tarantel','Weberknecht','Zecke','Milbe',
+      'Assel','Kellerassel','Tausendfüßer','Hundertfüßer','Silberfischchen',
+      'Eintagsfliege','Köcherfliege','Schlupfwespe','Blattwespe','Holzwespe',
+      'Florfliege','Schwebfliege','Raubfliege','Stubenfliege','Fruchtfliege',
+      'Essigfliege','Schmeißfliege','Stechmücke','Schnake','Zuckmücke',
+      'Kriebelmücke','Gnitze','Gottesanbeterin','Grashüpfer',
+      'Feldgrille','Hausgrille','Waldspinne','Winkelspinne','Springspinne',
+      'Radnetzspinne','Webspinne','Laufspinne','Dornspinne','Krabbenspinne'
+    ],
+    tierkoerperteile: [
+      'Schnabel','Pfote','Schwanz','Fell','Feder','Flügel','Kralle','Huf','Horn',
+      'Geweih','Rüssel','Ohr','Auge','Nase','Zunge','Zahn','Reißzahn','Kiefer',
+      'Kopf','Hals','Bauch','Rücken','Bein','Fuß','Tatze','Klaue','Panzer',
+      'Schuppe','Flosse','Kieme','Antenne','Fühler','Stachel','Mähne','Wolle',
+      'Borste','Schnurrhaar','Stoßzahn','Hauer','Gebiss','Schnauze','Maul',
+      'Kehle','Brust','Hinterlauf','Vorderlauf','Bürzel','Kamm','Kehllappen',
+      'Sporn','Rückenflosse','Schwanzflosse','Afterflosse','Schwimmhaut',
+      'Pranke','Lunte','Hinterfuß','Vorderfuß','Zähne','Beine','Füße','Pfoten',
+      'Krallen','Flossen','Federn'
+    ],
+    zeit: [
+      'Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag',
+      'Januar','Februar','März','April','Mai','Juni','Juli','August',
+      'September','Oktober','November','Dezember','Sekunde','Minute','Stunde',
+      'Tag','Woche','Monat','Jahr','Jahrzehnt','Jahrhundert','Frühling',
+      'Frühjahr','Sommer','Herbst','Winter','Morgen','Vormittag','Mittag',
+      'Nachmittag','Abend','Nacht','Mitternacht','heute','gestern','morgen',
+      'übermorgen','vorgestern','jetzt','bald','früher','später','immer',
+      'nie','oft','selten','manchmal','damals','gleich','Zeitpunkt','Zeitraum',
+      'Datum','Kalender','Uhr','Uhrzeit','Wochenende','Werktag','Feiertag',
+      'Geburtstag','Jahreszeit','Monate','Tage','Stunden','Minuten','Sekunden',
+      'Wochen','Jahre','Jahrzehnte','Jahrhunderte','Viertelstunde','Halbstunde',
+      'Augenblick','Moment'
+    ],
+    fruehstueck: [
+      'Brot','Brötchen','Semmel','Toast','Butter','Marmelade','Konfitüre',
+      'Honig','Käse','Frischkäse','Quark','Schinken','Wurst','Salami',
+      'Ei','Eier','Rührei','Spiegelei','Müsli','Cornflakes',
+      'Haferflocken','Joghurt','Fruchtjoghurt','Milch','Buttermilch','Kefir',
+      'Kakao','Kaffee','Tee','Saft','Orangensaft','Apfelsaft','Banane',
+      'Apfel','Birne','Orange','Traube','Melone','Erdbeere','Heidelbeere',
+      'Pfirsich','Croissant','Hörnchen','Brezel','Laugenbrezel','Kornspitz',
+      'Weckerl','Zopf','Striezel','Pfannkuchen','Waffel','Krapfen','Donut',
+      'Bagel','Nussnougatcreme','Schokocreme','Erdnussbutter','Zucker',
+      'Salz','Pfeffer','Porridge','Haferbrei','Grießbrei','Milchreis',
+      'Obstsalat','Fruchtsalat','Smoothie','Pudding','Butterbrot','Brotzeit',
+      'Bratkäse','Schafskäse','Gouda','Emmentaler','Camembert','Lachs',
+      'Avocado','Tomate','Gurke','Paprika','Kräuter','Schnittlauch'
+    ],
+    sommer_urlaub: [
+      'Eis','Salat','Sonne','Strand','Meer','See','Pool','Freibad','Schwimmbad',
+      'Badehose','Bikini','Badeanzug','Handtuch','Sonnencreme','Sonnenbrille',
+      'Hut','Sandale','Flipflop','Ball','Wassermelone','Melone','Erdbeere',
+      'Grillwurst','Picknick','Decke','Korb','Fahrrad','Urlaub','Ferien',
+      'Reise','Hitze','Schatten','Baum','Limonade','Wasser','Schwimmring',
+      'Luftmatratze','Sonnenschirm','Liegestuhl','Hängematte','Garten','Blume',
+      'Mücke','Wespe','Ventilator','Klimaanlage','Gewitter','T-Shirt','Shorts',
+      'Kleid','Sandkasten','Spielplatz','Koffer','Hotel','Camping','Zelt',
+      'Rucksack','Wandern','Berg','Gipfel','Insel','Boot','Segelboot','Surfen',
+      'Tauchen','Schnorchel','Muschel','Sandburg','Eimer','Schaufel'
+    ],
+    garten_wald: [
+      'Baum','Blume','Gras','Strauch','Busch','Hecke','Rasen','Blatt','Wurzel',
+      'Zweig','Rinde','Frucht','Samen','Erde','Boden','Beet','Gießkanne',
+      'Schaufel','Rechen','Harke','Gartenschlauch','Zaun','Gartenhaus',
+      'Schuppen','Bank','Tisch','Stuhl','Grill','Feuerstelle','Teich',
+      'Schmetterling','Biene','Ameise','Regenwurm','Schnecke',
+      'Marienkäfer','Libelle','Pilz','Moos','Farn','Eiche','Buche','Birke',
+      'Kiefer','Fichte','Tanne','Ahorn','Linde','Kastanie','Apfelbaum',
+      'Waldweg','Lichtung'
+    ],
+    vogel: [
+      'Amsel','Meise','Spatz','Star','Rabe','Krähe','Elster','Dohle','Eichelhäher',
+      'Taube','Möwe','Schwan','Ente','Gans','Reiher','Storch','Adler','Falke',
+      'Bussard','Habicht','Eule','Specht','Pinguin','Strauß','Pfau','Papagei',
+      'Wellensittich','Kanarienvogel','Fink','Zeisig','Stieglitz','Girlitz',
+      'Rotkehlchen','Zaunkönig','Bachstelze','Schwalbe','Segler','Lerche','Drossel',
+      'Nachtigall','Pirol','Kuckuck','Wiedehopf','Eisvogel','Kleiber',
+      'Kohlmeise','Blaumeise','Tannenmeise','Schwanzmeise','Dompfaff','Kernbeißer',
+      'Grünfink','Buchfink','Haussperling','Feldsperling','Turmfalke','Wanderfalke',
+      'Milan','Weihe','Geier','Albatros','Kormoran','Pelikan','Flamingo','Kiwi',
+      'Kolibri','Nektarvogel','Paradiesvogel','Hornvogel'
+    ],
+    obst: [
+      'Apfel','Birne','Banane','Orange','Zitrone','Limette','Traube','Erdbeere',
+      'Himbeere','Blaubeere','Brombeere','Johannisbeere','Stachelbeere','Kirsche',
+      'Pflaume','Zwetschke','Pfirsich','Nektarine','Aprikose','Marille','Melone',
+      'Wassermelone','Honigmelone','Ananas','Mango','Kiwi','Papaya','Feige','Dattel',
+      'Granatapfel','Quitte','Mispel','Holunder','Sanddorn','Hagebutte','Preiselbeere',
+      'Heidelbeere','Cranberry','Avocado','Passionsfrucht','Guave','Litschi','Mandarine',
+      'Clementine','Grapefruit','Pomelo','Kaki','Rosine'
+    ],
+    gemuese: [
+      'Kartoffel','Tomate','Gurke','Karotte','Mohrrübe','Zwiebel','Knoblauch',
+      'Lauch','Porree','Sellerie','Paprika','Zucchini','Aubergine','Kürbis',
+      'Brokkoli','Blumenkohl','Kohl','Weißkohl','Rotkohl','Wirsing','Rosenkohl',
+      'Kohlrabi','Spinat','Mangold','Chicorée','Endivie','Radicchio','Rucola',
+      'Feldsalat','Kopfsalat','Eisbergsalat','Römersalat','Chinakohl','Rettich',
+      'Radieschen','Rübe','Rote Bete','Erbse','Bohne','Linse','Kichererbse','Mais',
+      'Spargel','Artischocke','Fenchel','Pilz','Champignon','Pfifferling',
+      'Steinpilz','Mairübe','Pastinake','Schwarzwurzel','Grünkohl'
+    ],
+    getraenke: [
+      'Wasser','Mineralwasser','Sodawasser','Limonade','Cola','Eistee','Tee',
+      'Kaffee','Kakao','Milch','Buttermilch','Joghurtgetränk','Saft','Apfelsaft',
+      'Orangensaft','Traubensaft','Tomatensaft','Multivitaminsaft','Sirup',
+      'Smoothie','Punsch','Glühwein','Bier','Wein','Sekt','Prosecco','Champagner',
+      'Cocktail','Mojito','Eiskaffee','Milchshake','Energydrink','Sportgetränk',
+      'Kräutertee','Früchtetee','Kamillentee','Pfefferminztee'
+    ],
+    suessigkeiten: [
+      'Schokolade','Praline','Bonbon','Lutscher','Gummibärchen','Kaugummi',
+      'Keks','Plätzchen','Waffel','Eis','Pudding','Mousse','Torte','Kuchen',
+      'Muffin','Cupcake','Donut','Krapfen','Strudel','Marzipan','Nougat','Toffee',
+      'Karamell','Zuckerwatte','Lakritz','Milchriegel','Nussschokolade',
+      'Vollmilchschokolade','Zartbitterschokolade'
+    ],
+    essen: [
+      'Ei','Brot','Reis','Salz','Öl','Tee','Eis','Obst','Wurst','Käse','Milch','Saft',
+      'Suppe','Salat','Kuchen','Butter','Honig','Nudel','Apfel','Birne','Zitrone','Banane',
+      'Kartoffel','Tomate','Gurke','Karotte','Zwiebel','Fleisch','Fisch','Gemüse','Joghurt',
+      'Pizza','Pasta','Müsli','Marmelade','Semmel','Gulasch','Knödel','Strudel','Pommes',
+      'Bratwurst','Spinat','Knoblauch','Pilz','Erbse','Bohne','Quark','Sahne','Mehl',
+      'Brötchen','Toast','Pfannkuchen','Waffel','Keks','Bonbon','Traube','Pfirsich','Kirsche',
+      'Pflaume','Himbeere','Blaubeere','Melone','Ananas','Mango','Kiwi','Paprika','Mais',
+      'Brokkoli','Blumenkohl','Kohl','Rettich','Rübe','Sellerie','Lauch','Kürbis','Aubergine',
+      'Zucchini','Senf','Ketchup','Zimt','Vanille','Nuss','Mandel','Haselnuss','Walnuss',
+      'Erdnuss','Rosine','Dattel','Feige','Avocado','Tofu','Lachs','Thunfisch','Garnele',
+      'Schinken','Speck','Salami','Leberkäse','Eintopf','Auflauf','Lasagne','Spaghetti',
+      'Risotto','Popcorn','Chips','Flammkuchen','Lebkuchen','Marzipan','Pudding','Kompott',
+      'Smoothie','Limonade','Kaffee','Kakao','Wasser','Apfelsaft','Traubensaft','Schokolade'
+    ],
+    gebaeude: [
+      'Bank','Post','Kino','Café','Burg','Tor','Hof','Haus','Schule','Kirche','Bahnhof',
+      'Museum','Theater','Apotheke','Bäckerei','Metzgerei','Konditorei','Restaurant',
+      'Gasthaus','Kiosk','Parkhaus','Tiefgarage','Parkplatz','Brücke','Tunnel','Straße',
+      'Platz','Marktplatz','Park','Spielplatz','Sportplatz','Schwimmbad','Stadion',
+      'Turnhalle','Universität','Hochschule','Kindergarten','Gericht','Polizeistation',
+      'Feuerwehr','Bauernhof','Fabrik','Bürogebäude','Hochhaus','Wohnhaus','Reihenhaus',
+      'Mietshaus','Villa','Schloss','Turm','Denkmal','Brunnen','Stadttor','Stadtmauer',
+      'Arena','Messe','Flughafen','Hafen','Bahnsteig','Haltestelle','Bushaltestelle',
+      'Tankstelle','Werkstatt','Autohaus','Buchladen','Schuhgeschäft','Möbelhaus',
+      'Baumarkt','Friseursalon','Arztpraxis','Zahnarztpraxis','Klinik','Altenheim',
+      'Pflegeheim','Jugendzentrum','Gemeindezentrum','Kulturhaus','Musikschule','Tanzschule',
+      'Volkshochschule','Sternwarte','Planetarium','Zoo','Tierpark','Gewächshaus','Freibad',
+      'Hallenbad','Sauna','Fitnessstudio','Bowlingbahn','Eislaufplatz','Berghütte',
+      'Aussichtsturm','Windmühle','Leuchtturm','Kaufhaus','Einkaufszentrum','Krankenhaus',
+      'Rathaus','Bibliothek','Supermarkt','Hotel','Gasse','Weg','Allee'
+    ],
+    vornamen: [
+      'Anna','Mia','Lea','Eva','Ida','Pia','Ute','Anja','Lara','Sara','Nora','Lisa',
+      'Emma','Lena','Maria','Sophie','Sophia','Hannah','Hanna','Laura','Julia','Marie',
+      'Clara','Klara','Johanna','Charlotte','Lina','Emilia','Frieda','Greta','Paula',
+      'Nina','Sarah','Tara','Mara','Flora','Amelie','Emily','Lilly','Lili','Melina',
+      'Milena','Selina','Elena','Helena','Magdalena','Katharina','Christina','Sabine',
+      'Susanne','Barbara','Petra','Monika','Andrea','Claudia','Nicole','Verena','Theresa',
+      'Teresa','Vanessa','Jessica','Jennifer','Melissa','Michelle','Angelina','Valentina',
+      'Isabel','Isabella','Gabriela','Daniela','Michaela','Franziska','Stefanie','Alexandra',
+      'Kathrin','Katrin','Evelyn','Gudrun','Ingrid','Helga','Renate','Ursula','Brigitte',
+      'Elisabeth','Elise','Luise','Louisa','Alina','Amina','Aylin','Elif','Fatima','Zeynep',
+      'Leyla','Yasmin','Miriam','Rachel','Rahel','Esther','Ruth','Judith','Rebecca',
+      'Tanja','Sonja','Bianca','Diana','Fiona','Irene','Jasmin','Karin','Caroline','Leonie',
+      'Luisa','Maike','Maren','Martina','Melanie','Nadine','Natalie','Pauline','Ramona',
+      'Regina','Rita','Rosa','Sandra','Silke','Simone','Sylvia','Ulrike','Valerie','Victoria',
+      'Viktoria','Yvonne','Zoe','Jana','Maja','Maya','Mila','Lotta','Martha','Matilda',
+      'Thea','Alma','Edda','Ella','Frida','Hedwig','Hilde','Ilse','Inge','Irma','Karla',
+      'Lotte','Marlene','Mina','Romy','Steffi','Tina','Vera','Wanda','Wilma','Zita'
+    ],
+    eigenschaften: [
+      'groß','klein','weich','hart','laut','leise','hell','dunkel','heiß','kalt','warm',
+      'kühl','nass','trocken','alt','jung','neu','gut','böse','schön','stark','schwach',
+      'dick','dünn','hoch','tief','breit','eng','lang','kurz','rund','eckig','glatt',
+      'rau','süß','sauer','salzig','bitter','scharf','mild','bunt','blass','rot','blau',
+      'grün','gelb','schwarz','weiß','grau','braun','schnell','langsam','leicht','schwer',
+      'voll','leer','sauber','schmutzig','müde','wach','froh','traurig','wild','zahm',
+      'klug','dumm','fleißig','faul','mutig','ängstlich','lustig','ernst','freundlich',
+      'gemein','reich','arm','teuer','billig','fest','stumpf','feucht','frisch','morsch',
+      'edel','fein','grob','rein','schmal','zart','derb','matt','glänzend','spröde',
+      'biegsam','steif','locker','dicht','flach','steil','gerade','krumm','schief','spitz',
+      'schräg','wellig','kraus','lockig','struppig','zerbrechlich','stabil','massiv',
+      'hohl','massig','winzig','riesig','enorm','gering'
+    ],
+    weihnachten: [
+      'Advent','Tanne','Engel','Stern','Kerze','Kugel','Keks','Lied','Schnee','Mütze',
+      'Schal','Baum','Glocke','Krippe','Geschenk','Rentier','Schlitten','Nikolaus',
+      'Lebkuchen','Plätzchen','Stiefel','Mistel','Zweig','Weihnachten','Weihnachtsmann',
+      'Weihnachtsmarkt','Weihnachtsbaum','Weihnachtsfest','Weihnachtszeit','Weihnachtslied',
+      'Weihnachtskrippe','Weihnachtsduft','Weihnachtsstern','Weihnachtsglocke',
+      'Weihnachtsengel','Weihnachtskerze','Weihnachtskugel','Weihnachtskeks',
+      'Weihnachtsschmuck','Adventskranz','Lichterkette','Winter','Kälte','Flocke','Eis',
+      'Schlittschuh','Ofen','Kamin','Familie','Frieden','Freude','Liebe','Hoffnung',
+      'Wunsch','Brief','Karte','Schleife','Band','Papier','Gold','Silber','Schokolade',
+      'Mandarine','Orange','Nuss','Apfel','Zimt','Vanille','Tannenzapfen','Schneemann',
+      'Schneeball','Rodeln','Schlittenfahrt','Punsch','Gans','Ente','Truthahn','Karpfen',
+      'Braten','Stollen','Spekulatius','Zuckerstange','Nikolausstiefel','Geschenkpapier'
+    ],
+    saeugetiere: [
+      'Hund','Katze','Kuh','Pferd','Affe','Bär','Wolf','Fuchs','Hase','Maus','Ratte',
+      'Igel','Reh','Elch','Hirsch','Ziege','Schaf','Schwein','Esel','Lamm','Robbe','Wal',
+      'Otter','Biber','Kamel','Lama','Alpaka','Giraffe','Zebra','Löwe','Tiger','Elefant',
+      'Panda','Koala','Känguru','Fledermaus','Delfin','Maulwurf','Dachs','Marder','Wiesel',
+      'Luchs','Gepard','Leopard','Jaguar','Panther','Nashorn','Nilpferd','Flusspferd',
+      'Antilope','Gazelle','Büffel','Bison','Yak','Schimpanse','Gorilla','Pavian',
+      'Lemur','Faultier','Ameisenbär','Gürteltier','Wombat','Wallaby','Opossum',
+      'Spitzmaus','Kaninchen','Polarfuchs','Polarbär','Eisbär','Braunbär','Schwarzbär',
+      'Waschbär','Seehund','Seelöwe','Walross','Narwal','Beluga','Pottwal','Blauwal',
+      'Buckelwal','Orca','Schweinswal','Grindwal','Eichhörnchen','Baumhörnchen','Mauswiesel',
+      'Hermelin','Frettchen','Iltis','Zobel','Fischotter','Zwergotter'
+    ],
+    tiere: [
+      'Hund','Katze','Vogel','Fisch','Pferd','Kuh','Schaf','Ziege','Schwein','Huhn',
+      'Ente','Gans','Truthahn','Taube','Möwe','Adler','Falke','Eule','Specht','Spatz',
+      'Amsel','Meise','Star','Rabe','Krähe','Elster','Schwan','Reiher','Storch','Pinguin',
+      'Strauß','Pfau','Papagei','Wellensittich','Kanarienvogel','Kolibri','Fledermaus',
+      'Igel','Maus','Ratte','Hase','Kaninchen','Fuchs','Wolf','Bär','Löwe','Tiger',
+      'Leopard','Elefant','Giraffe','Zebra','Affe','Panda','Koala','Känguru','Kamel',
+      'Lama','Esel','Maultier','Reh','Hirsch','Elch','Antilope','Büffel','Bison',
+      'Nashorn','Flusspferd','Wal','Delfin','Orca','Robbe','Seehund','Otter','Biber',
+      'Frosch','Kröte','Molch','Salamander','Schlange','Eidechse','Krokodil','Alligator',
+      'Schildkröte','Dinosaurier','Spinne','Skorpion','Biene','Wespe','Ameise','Fliege',
+      'Mücke','Käfer','Schmetterling','Raupe','Libelle','Heuschrecke','Grille',
+      'Hummel','Marienkäfer','Regenwurm','Schnecke','Tintenfisch','Oktopus','Qualle',
+      'Krabbe','Krebs','Hummer','Garnele','Muschel','Seestern','Seeigel'
+    ],
+    berufe: [
+      'Arzt','Ärztin','Lehrer','Lehrerin','Bäcker','Metzger','Koch','Köchin','Kellner',
+      'Polizist','Feuerwehr','Bauer','Bäuerin','Maler','Tischler','Schreiner','Maurer',
+      'Elektriker','Installateur','Mechaniker','Fahrer','Pilot','Busfahrer','Zugführer',
+      'Kapitän','Matrose','Fischer','Gärtner','Friseur','Verkäufer','Kassierer','Banker',
+      'Anwalt','Richter','Notar','Apotheker','Zahnarzt','Tierarzt','Krankenpfleger',
+      'Hebamme','Psychologe','Architekt','Ingenieur','Programmierer','Informatiker',
+      'Journalist','Redakteur','Fotograf','Designer','Künstler','Musiker','Sänger',
+      'Schauspieler','Tänzer','Sportler','Trainer','Schiedsrichter','Wissenschaftler',
+      'Chemiker','Physiker','Biologe','Mathematiker','Astronom','Bibliothekar','Pfarrer',
+      'Priester','Mönch','Nonne','Bestatter','Reinigungskraft','Hausmeister','Postbote',
+      'Briefträger','Sekretär','Manager','Chef','Direktor','Dachdecker','Spengler',
+      'Schlosser','Schweißer','Zimmerer','Lackierer','Konditor','Fleischer','Barkeeper',
+      'Hotelfachmann','Reiseleiter','Flugbegleiter','Lokführer','Taxifahrer',
+      'Straßenbahnfahrer','Müllmann','Landwirt','Winzer','Imker','Förster','Jäger',
+      'Bergführer'
+    ],
+    kleidung: [
+      'Hose','Hemd','Rock','Kleid','Jacke','Mantel','Pullover','Pulli','Shirt','T-Shirt',
+      'Bluse','Socken','Strümpfe','Schuhe','Stiefel','Sandalen','Mütze','Kappe','Hut',
+      'Schal','Handschuhe','Gürtel','Krawatte','Fliege','Anzug','Uniform','Badeanzug',
+      'Badehose','Unterwäsche','Slip','Boxershorts','Trainingsanzug','Jogginghose','Jeans',
+      'Shorts','Weste','Overall','Regenmantel','Winterjacke','Daunenjacke','Fleece',
+      'Kapuzenpullover','Polohemd','Tanktop','Leggings','Strumpfhose','Halstuch','Kopftuch',
+      'Schleier','Krone','Brille','Sonnenbrille','Armband','Kette','Ring','Ohrring',
+      'Tasche','Rucksack','Koffer','Geldbörse','Portemonnaie','Schnürsenkel','Reißverschluss'
+    ],
+    farben: [
+      'rot','blau','grün','gelb','schwarz','weiß','grau','braun','orange','rosa','pink',
+      'lila','violett','türkis','beige','gold','silber','bronze','bordeaux','magenta',
+      'cyan','ocker','oliv','lindgrün','himmelblau','dunkelblau','hellblau','dunkelgrün',
+      'hellgrün','dunkelrot','hellrot','schneeweiß','rauchgrau','elfenbein','creme','sand',
+      'koralle','lachs','apricot','senfgelb','zitronengelb','azurblau','marineblau',
+      'königsblau','waldgrün','grasgrün','moosgrün','smaragdgrün','kupfer','messing','chrom'
+    ],
+    sport: [
+      'Fußball','Handball','Basketball','Volleyball','Tennis','Tischtennis','Badminton',
+      'Golf','Eishockey','Hockey','Rugby','Baseball','Schwimmen','Laufen','Joggen',
+      'Sprint','Marathon','Radfahren','Reiten','Turnen','Gymnastik','Yoga','Boxen','Ringen',
+      'Judo','Karate','Taekwondo','Fechten','Schießen','Bogenschießen','Klettern','Wandern',
+      'Skifahren','Snowboarden','Schlittschuhlaufen','Eiskunstlauf','Eisschnelllauf',
+      'Rodeln','Skeleton','Bobfahren','Surfen','Segeln','Rudern','Kanu','Kajak','Tauchen',
+      'Wasserski','Fallschirmspringen','Gleitschirmfliegen','Motorsport','Rallye','Kart',
+      'Billard','Bowling','Darts','Schach','Skateboarden','Inlineskaten','Parkour'
+    ],
+    instrumente: [
+      'Klavier','Flügel','Keyboard','Orgel','Akkordeon','Geige','Violine','Bratsche',
+      'Cello','Kontrabass','Gitarre','Ukulele','Harfe','Flöte','Blockflöte','Querflöte',
+      'Oboe','Klarinette','Fagott','Saxofon','Trompete','Posaune','Horn','Tuba','Trommel',
+      'Pauke','Xylofon','Marimba','Glockenspiel','Triangel','Becken','Gong','Tamburin',
+      'Rassel','Maultrommel','Mundharmonika','Didgeridoo','Sitar','Banjo','Mandoline',
+      'Laute','Cembalo','Synthesizer','Theremin'
+    ],
+    koerperteile: [
+      'Kopf','Haar','Stirn','Auge','Nase','Ohr','Mund','Lippe','Zahn','Zunge','Kinn',
+      'Wange','Hals','Nacken','Schulter','Arm','Ellbogen','Hand','Handgelenk','Finger',
+      'Daumen','Nagel','Brust','Bauch','Rücken','Hüfte','Po','Bein','Knie','Unterschenkel',
+      'Fuß','Fußknöchel','Zehe','Ferse','Sohle','Haut','Knochen','Muskel','Blut','Herz',
+      'Lunge','Leber','Niere','Magen','Darm','Gehirn','Nerv','Ader','Sehne','Knorpel',
+      'Wirbel','Rippe','Becken','Schädel','Kehle','Brustkorb','Bauchnabel','Augenbraue',
+      'Wimper','Backenzahn','Schneidezahn','Gaumen','Rachen','Speiseröhre'
+    ],
+    pflanzen: [
+      'Eiche','Buche','Birke','Kiefer','Fichte','Tanne','Lärche','Ahorn','Esche','Ulme',
+      'Pappel','Weide','Erle','Hainbuche','Linde','Kastanie','Walnuss','Apfelbaum',
+      'Birnbaum','Kirschbaum','Pflaumenbaum','Pfirsichbaum','Ölbaum','Zypresse','Thuja',
+      'Mammutbaum','Eukalyptus','Palme','Bambus','Rose','Tulpe','Narzisse','Gänseblümchen',
+      'Sonnenblume','Veilchen','Lilie','Nelke','Geranie','Flieder','Jasmin','Lavendel',
+      'Kamille','Minze','Rosmarin','Thymian','Salbei','Basilikum','Petersilie','Schnittlauch',
+      'Dill','Kresse','Farn','Moos','Alge','Kaktus','Sukkulente','Gras','Klee','Brennnessel',
+      'Löwenzahn','Distel','Mohn','Kornblume','Vergissmeinnicht','Stiefmütterchen','Begonie',
+      'Fuchsie','Azalee','Rhododendron','Hortensie','Magnolie','Oleander'
+    ],
+    fahrzeuge: [
+      'Auto','Bus','Lkw','Lastwagen','Transporter','Van','Pkw','Motorrad','Roller','Moped',
+      'Fahrrad','Rad','E-Bike','Scooter','Taxi','Traktor','Bagger','Kran','Müllwagen',
+      'Feuerwehrauto','Krankenwagen','Rettungswagen','Polizeiauto','Zug','Lokomotive',
+      'Waggon','Straßenbahn','U-Bahn','S-Bahn','Tram','O-Bus','Schiff','Boot','Segelboot',
+      'Motorboot','Yacht','Kreuzfahrtschiff','Fähre','U-Boot','Flugzeug','Hubschrauber',
+      'Zeppelin','Ballon','Heißluftballon','Drohne','Rakete','Raumschiff','Schlitten',
+      'Kutsche','Pferdewagen','Handwagen','Rollstuhl','Kinderwagen','Leiterwagen'
+    ],
+    moebel: [
+      'Tisch','Stuhl','Bank','Sofa','Couch','Sessel','Hocker','Regal','Schrank','Kommode',
+      'Sideboard','Bett','Matratze','Nachttisch','Schreibtisch','Kinderbett','Wiege','Truhe',
+      'Vitrine','Kasten','Wandschrank','Bücherregal','Kleiderschrank','Schuhschrank',
+      'Fernsehtisch','Couchtisch','Esstisch','Konferenztisch','Schaukelstuhl','Klappstuhl',
+      'Gartenstuhl','Liegestuhl','Sonnenliege','Hängematte','Paravent','Spiegel','Lampe',
+      'Stehlampe','Tischlampe'
+    ],
+    wetter: [
+      'Sonne','Wolke','Regen','Schnee','Hagel','Wind','Sturm','Orkan','Brise','Nebel',
+      'Dunst','Gewitter','Blitz','Donner','Frost','Eis','Glatteis','Hitze','Kälte','Wärme',
+      'Kühle','Trockenheit','Dürre','Überschwemmung','Hochwasser','Lawine','Erdrutsch',
+      'Tornado','Hurrikan','Zyklon','Taifun','Monsun','Regenbogen','Sonnenschein',
+      'Bewölkung','Wolkenbruch','Nieselregen','Sprühregen','Schneefall','Schneesturm',
+      'Schneeverwehung','Tauwetter','Föhn','Passat'
+    ],
+    gefuehle: [
+      'Freude','Glück','Liebe','Zuneigung','Hoffnung','Mut','Stolz','Dankbarkeit',
+      'Zufriedenheit','Begeisterung','Euphorie','Heiterkeit','Fröhlichkeit','Vergnügen',
+      'Spaß','Interesse','Neugier','Vertrauen','Geborgenheit','Sicherheit','Ruhe',
+      'Entspannung','Erleichterung','Rührung','Sympathie','Zärtlichkeit','Sehnsucht',
+      'Fernweh','Heimweh','Angst','Furcht','Panik','Schreck','Schock','Sorge','Kummer',
+      'Trauer','Schmerz','Wut','Zorn','Ärger','Verärgerung','Frust','Enttäuschung',
+      'Eifersucht','Neid','Scham','Schuld','Reue','Einsamkeit','Verzweiflung','Hilflosigkeit',
+      'Ohnmacht','Stress','Nervosität','Unruhe','Anspannung','Langeweile','Gleichgültigkeit',
+      'Überraschung','Staunen','Verwirrung'
+    ],
+    schulfaecher: [
+      'Deutsch','Mathematik','Mathe','Englisch','Französisch','Spanisch','Italienisch',
+      'Latein','Griechisch','Russisch','Tschechisch','Slowakisch','Ungarisch','Kroatisch',
+      'Slowenisch','Biologie','Physik','Chemie','Geschichte','Geografie','Geographie',
+      'Wirtschaft','Recht','Politik','Sozialkunde','Philosophie','Psychologie','Religion',
+      'Ethik','Musik','Kunst','Werken','Technik','Informatik','Sport','Turnen','Theater',
+      'Medienkunde','Hauswirtschaft','Ernährung','Gesundheit','Umwelt','Verkehrserziehung',
+      'Berufsorientierung','Gestaltung','Sachunterricht'
+    ],
+    laender: [
+      'Deutschland','Österreich','Schweiz','Frankreich','Italien','Spanien','Portugal',
+      'England','Irland','Schottland','Wales','Niederlande','Belgien','Luxemburg',
+      'Dänemark','Schweden','Norwegen','Finnland','Island','Polen','Tschechien','Slowakei',
+      'Ungarn','Slowenien','Kroatien','Bosnien','Serbien','Montenegro','Albanien',
+      'Griechenland','Bulgarien','Rumänien','Moldau','Ukraine','Weißrussland','Russland',
+      'Litauen','Lettland','Estland','Türkei','Zypern','Malta','Kanada','Mexiko',
+      'Brasilien','Argentinien','Chile','Peru','Kolumbien','Venezuela','Uruguay','Paraguay',
+      'Bolivien','Ecuador','Kuba','Jamaika','China','Japan','Indien','Pakistan',
+      'Indonesien','Philippinen','Vietnam','Thailand','Malaysia','Singapur','Australien',
+      'Neuseeland','Ägypten','Marokko','Algerien','Tunesien','Libyen','Sudan','Äthiopien',
+      'Kenia','Tansania','Uganda','Nigeria','Ghana','Senegal','Namibia','Botswana',
+      'Simbabwe','Mosambik','Madagaskar','Israel','Jordanien','Libanon','Syrien','Irak',
+      'Iran','Jemen','Oman','Katar','Kuwait','Afghanistan','Kasachstan','Usbekistan',
+      'Kirgisistan','Tadschikistan','Mongolei','Nepal','Bhutan','Myanmar','Kambodscha',
+      'Laos','Korea','USA','Vatikan','Monaco','Andorra','Liechtenstein','San Marino'
+    ],
+    staedte: [
+      'Wien','Graz','Linz','Salzburg','Innsbruck','Klagenfurt','Bregenz','Eisenstadt',
+      'Wels','Steyr','Leonding','Klosterneuburg','Baden','Krems','Amstetten','Lustenau',
+      'Dornbirn','Feldkirch','Berlin','Hamburg','München','Köln','Frankfurt','Stuttgart',
+      'Düsseldorf','Leipzig','Dortmund','Essen','Bremen','Dresden','Hannover','Nürnberg',
+      'Duisburg','Bochum','Wuppertal','Bielefeld','Bonn','Münster','Karlsruhe','Mannheim',
+      'Augsburg','Wiesbaden','Kiel','Lübeck','Erfurt','Mainz','Potsdam','Magdeburg',
+      'Rostock','Freiburg','Heidelberg','Regensburg','Würzburg','Ulm','Paderborn',
+      'Osnabrück','Zürich','Genf','Basel','Bern','Lausanne','Luzern','Lugano','Winterthur',
+      'Biel','Thun','Schaffhausen','Chur','Sitten','Neuenburg','Paris','Lyon','Marseille',
+      'Toulouse','Nizza','Nantes','Straßburg','Montpellier','Bordeaux','Lille','Rennes',
+      'Reims','Toulon','Grenoble','Dijon','Angers','London','Manchester','Birmingham',
+      'Liverpool','Leeds','Glasgow','Edinburgh','Cardiff','Belfast','Bristol','Sheffield',
+      'Newcastle','Nottingham','Southampton','Oxford','Cambridge','Rom','Mailand','Neapel',
+      'Turin','Palermo','Genua','Bologna','Florenz','Venedig','Verona','Bari','Catania',
+      'Triest','Parma','Modena','Siena','Pisa','Madrid','Barcelona','Valencia','Sevilla',
+      'Zaragoza','Málaga','Bilbao','Granada','Palma','Alicante','Córdoba','Toledo',
+      'Amsterdam','Rotterdam','Utrecht','Eindhoven','Groningen','Brüssel','Antwerpen',
+      'Gent','Brügge','Lüttich','Luxemburg','Kopenhagen','Aarhus','Odense','Stockholm',
+      'Göteborg','Malmö','Uppsala','Linköping','Oslo','Bergen','Trondheim','Stavanger',
+      'Helsinki','Espoo','Tampere','Turku','Reykjavik','Warschau','Krakau','Danzig',
+      'Breslau','Posen','Lodz','Lublin','Katowice','Szczecin','Prag','Brünn','Ostrau',
+      'Pilsen','Bratislava','Kosice','Budapest','Debrezin','Szeged','Pécs','Ljubljana',
+      'Maribor','Celje','Zagreb','Split','Rijeka','Osijek','Sarajevo','Mostar',
+      'Belgrad','Novi Sad','Nis','Podgorica','Tirana','Skopje','Bitola','Athen','Thessaloniki',
+      'Patras','Heraklion','Sofia','Plovdiv','Warna','Bukarest','Cluj','Timișoara','Iași',
+      'Kischinau','Kiew','Lwiw','Odessa','Charkiw','Dnipro','Minsk','Gomel','Moskau',
+      'Nowosibirsk','Jekaterinburg','Kasan','Samara','Omsk','Rostow','Ufa','Perm',
+      'Wolgograd','Istanbul','Ankara','Izmir','Antalya','Bursa','Adana','Gaziantep',
+      'Konya','Seattle','Denver','Boston','Washington','Miami','Atlanta','Detroit',
+      'Portland','Toronto','Montreal','Vancouver','Calgary','Ottawa','Edmonton','Winnipeg',
+      'Quebec','Guadalajara','Monterrey','Brasília','Salvador','Fortaleza','Manaus',
+      'Curitiba','Recife','Rosario','Mendoza','Santiago','Valparaíso','Lima','Arequipa',
+      'Bogotá','Medellín','Cali','Caracas','Montevideo','Asunción','Quito','Guayaquil',
+      'Havanna','Kingston','Peking','Shanghai','Tianjin','Chongqing','Guangzhou',
+      'Shenzhen','Wuhan','Chengdu','Hangzhou','Nanjing','Tokio','Osaka','Kyoto',
+      'Yokohama','Nagoya','Sapporo','Fukuoka','Kobe','Hiroshima','Seoul','Busan',
+      'Incheon','Daegu','Daejeon','Gwangju','Delhi','Mumbai','Kolkata','Chennai',
+      'Bangalore','Hyderabad','Ahmedabad','Pune','Surat','Jaipur','Lucknow','Kanpur',
+      'Nagpur','Indore','Bhopal','Patna','Vadodara','Ludhiana','Agra','Nashik',
+      'Karatschi','Lahore','Islamabad','Faisalabad','Rawalpindi','Multan','Dhaka',
+      'Chittagong','Khulna','Jakarta','Surabaya','Bandung','Medan','Semarang','Makassar',
+      'Palembang','Manila','Davao','Cebu','Bangkok','Pattaya','Hanoi','Da Nang','Kuala Lumpur',
+      'Penang','Johannesburg','Kapstadt','Durban','Pretoria','Kairo',
+      'Alexandria','Gizeh','Luxor','Casablanca','Rabat','Marrakesch','Fes','Tunis',
+      'Algier','Oran','Tripolis','Bengasi','Khartum','Addis Abeba','Nairobi','Mombasa',
+      'Kampala','Daressalam','Dodoma','Lagos','Abuja','Kano','Ibadan','Accra','Abidjan',
+      'Dakar','Windhoek','Gaborone','Harare','Maputo','Antananarivo'
+    ],
+    computer: [
+      'Computer','Laptop','Notebook','Tablet','Handy','Smartphone','Monitor',
+      'Bildschirm','Tastatur','Maus','Mauspad','Drucker','Scanner','Kopfhörer',
+      'Lautsprecher','Mikrofon','Webcam','Festplatte','SSD','USB-Stick','Speicherkarte',
+      'Router','Modem','Kabel','Stecker','Buchse','Netzteil','Akku','Batterie',
+      'Prozessor','CPU','GPU','Arbeitsspeicher','RAM','Mainboard','Gehäuse','Lüfter',
+      'Kühler','Software','Hardware','Programm','App','Betriebssystem','Windows',
+      'Linux','MacOS','Android','iOS','Browser','Editor','Compiler','Server','Client',
+      'Netzwerk','WLAN','Bluetooth','Internet','E-Mail','Passwort','Benutzername',
+      'Datei','Ordner','Desktop','Icon','Fenster','Menü','Tastenkürzel'
+    ]
+  };
+
+  function isBlitzwissenActive() {
+    return !!document.querySelector('.sp-flaeche[aria-label*="Blitzwissen"]') ||
+           !!document.querySelector('.bw-spiel');
+  }
+
+  function ensureBlitzFocus() {
+    const flaeche = document.querySelector('.sp-flaeche');
+    if (!flaeche) return false;
+
+    if (flaeche.getAttribute('data-fokus') === 'nein') {
+      const fokusBtn = document.querySelector('.tf-fokus');
+      if (fokusBtn && isVisible(fokusBtn)) {
+        fokusBtn.click();
+      }
+    }
+    if (document.activeElement !== flaeche) {
+      flaeche.focus({ preventScroll: true });
+    }
+    return true;
+  }
+
+  function readBlitzCategory() {
+    const kat = document.querySelector('.bw-kat');
+    return kat ? kat.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+
+  function matchBlitzList(category) {
+    const cat = category.toLowerCase();
+    // 优先匹配具体分类
+    if (/eissorte|eiscreme|speiseeis/.test(cat)) return BLITZWISSEN_WORDS.eissorten;
+    if (/schwimmbad|freibad|hallenbad/.test(cat)) return BLITZWISSEN_WORDS.schwimmbad;
+    if (/musikstil|musikrichtung|musikgenre/.test(cat)) return BLITZWISSEN_WORDS.musikstile;
+    if (/filmgenre|filmart|filmtyp/.test(cat)) return BLITZWISSEN_WORDS.filmgenres;
+    if (/werkzeug/.test(cat)) return BLITZWISSEN_WORDS.werkzeuge;
+    if (/schulsache|schulmaterial|schreibwar|federmäppchen/.test(cat)) return BLITZWISSEN_WORDS.schulsachen;
+    if (/gewürz/.test(cat)) return BLITZWISSEN_WORDS.gewuerze;
+    if (/backware|gebäck/.test(cat)) return BLITZWISSEN_WORDS.backwaren;
+    if (/käsesorte|käsearten/.test(cat)) return BLITZWISSEN_WORDS.kaesesorten;
+    if (/fischarten|fischsorten|\bfische\b/.test(cat)) return BLITZWISSEN_WORDS.fische;
+    if (/\bflüsse\b|flussnamen|\bfluss\b/.test(cat)) return BLITZWISSEN_WORDS.fluesse;
+    if (/\bberge\b|gebirge|gipfel/.test(cat)) return BLITZWISSEN_WORDS.berge;
+    if (/\bmeere\b|ozean/.test(cat)) return BLITZWISSEN_WORDS.meere;
+    if (/sportgerät|turngerät/.test(cat)) return BLITZWISSEN_WORDS.sportgeraete;
+    if (/brettspiel|gesellschaftsspiel|kartenspiel/.test(cat)) return BLITZWISSEN_WORDS.brettspiele;
+    if (/schiffe|schiffsarten|schiffstyp/.test(cat)) return BLITZWISSEN_WORDS.schiffe;
+    if (/automarke|autohersteller/.test(cat)) return BLITZWISSEN_WORDS.automarken;
+    if (/planet|himmelskörper|weltraum/.test(cat)) return BLITZWISSEN_WORDS.planeten;
+    if (/kontinent|erdteil/.test(cat)) return BLITZWISSEN_WORDS.kontinente;
+    if (/edelstein|schmuckstein/.test(cat)) return BLITZWISSEN_WORDS.edelsteine;
+    if (/sprache/.test(cat)) return BLITZWISSEN_WORDS.sprachen;
+    if (/(haushaltsgerät|küchengerät|elektrogerät|gerät.*(haushalt|küche))/.test(cat)) return BLITZWISSEN_WORDS.haushaltsgeraete;
+    if (/(österreich.*speise|österreich.*küche|österreich.*gericht|österreich.*essen|österreich.*spezial)/.test(cat)) return BLITZWISSEN_WORDS.oesterreichische_speisen;
+    if (/(insekt|spinne|spinnen|käfer|kerbtier|gliederfüßer|arachnid)/.test(cat)) return BLITZWISSEN_WORDS.insekten;
+    if (/(körperteil.*tier|tier.*körperteil|schnabel|pfote|tatze|krallen)/.test(cat)) return BLITZWISSEN_WORDS.tierkoerperteile;
+    if (/(frühstück|fruehstueck|zmorge|morgenessen)/.test(cat)) return BLITZWISSEN_WORDS.fruehstueck;
+    if (/(zeit\s*:|monate|tage|einheiten|wochentag|uhrzeit|jahreszeit)/.test(cat)) return BLITZWISSEN_WORDS.zeit;
+    if (/(sommer|urlaub|strand|meer|see|ferien|reise|picknick|freibad|schwimmbad|pool)/.test(cat)) return BLITZWISSEN_WORDS.sommer_urlaub;
+    if (/(garten|wald|natur|wiese)/.test(cat)) return BLITZWISSEN_WORDS.garten_wald;
+    if (/(vogel|vögel|geflügel)/.test(cat)) return BLITZWISSEN_WORDS.vogel;
+    if (/(obst|früchte|frucht)/.test(cat)) return BLITZWISSEN_WORDS.obst;
+    if (/(gemüse)/.test(cat)) return BLITZWISSEN_WORDS.gemuese;
+    if (/(getränk|trinken|durst)/.test(cat)) return BLITZWISSEN_WORDS.getraenke;
+    if (/(süßigkeit|schokolade|bonbon|keks)/.test(cat)) return BLITZWISSEN_WORDS.suessigkeiten;
+    if (/(wie etwas sein kann|eigenschaft|adjektiv|groß,\s*weich)/.test(cat)) return BLITZWISSEN_WORDS.eigenschaften;
+    if (/(weihnacht|advent|xmas)/.test(cat)) return BLITZWISSEN_WORDS.weihnachten;
+    if (/(säugetier|saeugetier|haustier|zootier|säuger)/.test(cat)) return BLITZWISSEN_WORDS.saeugetiere;
+    if (/(tier|vogel|fisch|insekt|tierart)/.test(cat)) return BLITZWISSEN_WORDS.tiere;
+    if (/(essen|speise|lebensmittel|nahrung)/.test(cat)) return BLITZWISSEN_WORDS.essen;
+    if (/(gebäude|\borte\b|stadt|sehenswürdig|haus(?!halt))/.test(cat)) return BLITZWISSEN_WORDS.gebaeude;
+    if (/(vorname|mädchen|junge|name)/.test(cat)) return BLITZWISSEN_WORDS.vornamen;
+    if (/(beruf|arbeit|job)/.test(cat)) return BLITZWISSEN_WORDS.berufe;
+    if (/(kleidung|anzie|kleidungsstück)/.test(cat)) return BLITZWISSEN_WORDS.kleidung;
+    if (/(farbe)/.test(cat)) return BLITZWISSEN_WORDS.farben;
+    if (/(winter|schnee|\bski|rodel|schlitt|eislauf)/.test(cat)) return BLITZWISSEN_WORDS.winter;
+    if (/(sport)/.test(cat)) return BLITZWISSEN_WORDS.sport;
+    if (/(instrument|musik)/.test(cat)) return BLITZWISSEN_WORDS.instrumente;
+    if (/(körperteil|körper)/.test(cat)) return BLITZWISSEN_WORDS.koerperteile;
+    if (/(pflanze|blume|baum)/.test(cat)) return BLITZWISSEN_WORDS.pflanzen;
+    if (/(fahrzeug|verkehrsmittel)/.test(cat)) return BLITZWISSEN_WORDS.fahrzeuge;
+    if (/(möbel|haushalt|zimmer)/.test(cat)) return BLITZWISSEN_WORDS.moebel;
+    if (/(wetter)/.test(cat)) return BLITZWISSEN_WORDS.wetter;
+    if (/(gefühl|emotion)/.test(cat)) return BLITZWISSEN_WORDS.gefuehle;
+    if (/(schulfach|unterricht|schule|klassenzimmer)/.test(cat)) return BLITZWISSEN_WORDS.schulfaecher;
+    if (/(computer|technik|internet|gerät)/.test(cat)) return BLITZWISSEN_WORDS.computer;
+    if (/(land|staat)/.test(cat)) return BLITZWISSEN_WORDS.laender;
+    if (/(stadt|\bort\b)/.test(cat)) return BLITZWISSEN_WORDS.staedte;
+    return [];
+  }
+
+  function extractExampleWords(category) {
+    const ignore = new Set([
+      'egal','was','welche','welcher','welches','jede','jeder','jedes',
+      'alles','irgendwas','oder','und','wie','etwas','nichts','manches'
+    ]);
+    const words = [];
+    const parenMatch = category.match(/\(([^)]+)\)/);
+    if (parenMatch) {
+      parenMatch[1]
+        .split(/[,;…\s]+/)
+        .map(w => w.replace(/[^A-Za-zÄÖÜäöüß]/g, ''))
+        .filter(w => w.length >= 3 && !ignore.has(w.toLowerCase()))
+        .forEach(w => words.push(w));
+    }
+    const colonMatch = category.match(/:\s*(.+)$/);
+    if (colonMatch) {
+      colonMatch[1]
+        .split(/[,;]+/)
+        .map(w => w.replace(/[^A-Za-zÄÖÜäöüß]/g, '').trim())
+        .filter(w => w.length >= 3 && !ignore.has(w.toLowerCase()))
+        .forEach(w => {
+          const sub = matchBlitzList(w);
+          if (sub && sub.length) {
+            sub.slice(0, 15).forEach(sw => words.push(sw));
+          }
+        });
+    }
+    return [...new Set(words)];
+  }
+
+  function extractWikiKeywords(category) {
+    const stop = new Set([
+      'zum','zur','im','am','an','auf','in','bei','mit','von','für','über',
+      'rund','um','was','wie','etwas','sein','kann','wörter','begriffe','dinge',
+      'teile','arten','verschiedene','typische','aus','der','die','das','und','oder',
+      'man','nicht','auch','noch','mit','dem','den','des','ein','eine','einer',
+      'egal','welche','welcher','welches','jede','jeder','jedes','alles'
+    ]);
+    const cleaned = category.replace(/\(.*?\)/g, ' ').replace(/:/g, ' ');
+    const tokens = (cleaned.match(/[A-Za-zÄÖÜäöüß-]+/g) || [])
+      .filter(w => w.length >= 3 && !stop.has(w.toLowerCase()));
+    const nouns = tokens.filter(w => /^[A-ZÄÖÜ]/.test(w));
+    const list = nouns.length > 0 ? nouns : tokens;
+    return [...new Set(list)].slice(0, 3);
+  }
+
+  async function fetchDynamicWords(category) {
+    const keywords = extractWikiKeywords(category);
+    if (keywords.length === 0) return [];
+
+    const results = [];
+    const seen = new Set();
+    const catLowerWords = new Set(
+      (category.match(/[A-Za-zÄÖÜäöüß-]+/g) || []).map(w => w.toLowerCase())
+    );
+    const junk = new Set([
+      'liste','geschichte','kategorie','portal','wikipedia','diskussion','benutzer',
+      'hilfe','vorlage','begriffsklärung','commons','datei','spezial','medium',
+      'wiktionary','literatur','weblink','quelle','anmerkung','siehe','abschnitt',
+      'kapitel','index','serie','reihe','gruppe','arten','gattung','familie',
+      'ordnung','klasse','stamm','überblick','einführung','allgemein','tabelle',
+      'übersicht','merkmal','besonderheit','begriff','grundlagen','thema',
+      // 泛化食物概念词过滤
+      'speise','speisen','konsistenz','gericht','gerichte','restaurant','büfett',
+      'beilage','servieren','mikrowellenherd','österreich','land','schnellrestaurant',
+      'speiser','speis','essen','küche','nahrung','lebensmittel','kost','kulinarik',
+      'kultur','tradition','geschichte','hausmannskost','speisekarte','menü',
+      'vorspeise','hauptspeise','nachspeise','dessert','mahlzeit','portion',
+      'rezept','zubereitung','zutat','zutaten','kochen','backen','braten',
+      'dünsten','schmoren','grillen','gastronomie','gaststätte','wirtshaus',
+      'café','kantine','imbiss','bäckerei','konditorei','metzgerei','nahrungsmittel'
+    ]);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 1500);
+
+    try {
+      await Promise.all(keywords.map(async kw => {
+        const query = encodeURIComponent(kw);
+        const url = 'https://de.wikipedia.org/w/api.php?action=query&list=search&srnamespace=0&srlimit=50&format=json&origin=*&srsearch=' + query;
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          if (!res.ok) return;
+          const data = await res.json();
+          const titles = (data && data.query && data.query.search)
+            ? data.query.search.map(x => x.title)
+            : [];
+          for (const t of titles) {
+            const clean = t.replace(/\s*\(.*?\)\s*/g, '').trim();
+            if (!/^[A-Za-zÄÖÜäöüß]{3,18}$/.test(clean)) continue;
+            const lower = clean.toLowerCase();
+            if (junk.has(lower) || catLowerWords.has(lower) || seen.has(clean)) continue;
+            seen.add(clean);
+            results.push(clean);
+          }
+        } catch (_) {}
+      }));
+    } finally {
+      clearTimeout(timeoutId);
+    }
+    return results;
+  }
+
+  function readBlitzProgress() {
+    const el = document.querySelector('.lv-kopf-rechts .tf-wert');
+    const text = el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+    const m = text.match(/(\d+)\s*von\s*(\d+)/i);
+    if (!m) return { found: 0, total: 6, text };
+    return { found: Number(m[1]), total: Number(m[2]), text };
+  }
+
+  function pickBestBlitzCategoryIndex() {
+    const cards = [...document.querySelectorAll('.bw-wahl .bw-karte')];
+    if (cards.length === 0) return 0;
+    let bestIndex = 0;
+    let bestScore = -1;
+    cards.forEach((card, idx) => {
+      const nameEl = card.querySelector('.bw-karte-name');
+      const name = nameEl ? nameEl.textContent.replace(/\s+/g, ' ').trim() : '';
+      const list = matchBlitzList(name);
+      const examples = extractExampleWords(name);
+      const score = list.length + examples.length * 5;
+      if (score > bestScore) {
+        bestScore = score;
+        bestIndex = idx;
+      }
+    });
+    return bestIndex;
+  }
+
+  async function clearBlitzField(flaeche) {
+    for (let i = 0; i < 30; i++) {
+      const current = document.querySelector('.bw-feld-text')?.textContent || '';
+      if (!current) break;
+      dispatchWoerterKey(flaeche, '\b');
+      await new Promise(r => setTimeout(r, 12));
+    }
+  }
+
+  async function runBlitzwissen() {
+    if (typing) return;
+    typing = true;
+    stopRequested = false;
+    try {
+      const typeDelayMs = await readTypeDelay();
+      const charDelay = typeDelayMs;
+      logEvent('开始 Blitzwissen 自动玩。');
+      let levelsPassed = 0;
+      let loopGuard = 0;
+      let lastCategory = '';
+      let usedWords = new Set();
+      let candidates = [];
+      let wikiWords = [];
+      let wikiOnly = false;
+      let dynamicFetching = false;
+      let failedCount = 0;
+
+      while (!stopRequested && loopGuard < 20000) {
+        loopGuard++;
+
+        if (isWoerterResultScreenVisible()) {
+          const levelLabel = readWoerterLevelLabel();
+          logEvent('Blitzwissen 结算页：' + (levelLabel || '未知关卡') + '，回车继续。');
+          let advanced = false;
+          for (let round = 1; round <= WOERTER_SPACE_ROUNDS && !stopRequested; round++) {
+            for (let i = 0; i < WOERTER_SPACE_PER_ROUND; i++) {
+              if (stopRequested) break;
+              dispatchWoerterKey(document, '\n');
+              await new Promise(r => setTimeout(r, WOERTER_SPACE_GAP_MS));
+            }
+            advanced = await waitForWoerterLevelGone(WOERTER_ROUND_WAIT_MS);
+            if (advanced) break;
+            if (round < WOERTER_SPACE_ROUNDS) {
+              await new Promise(r => setTimeout(r, WOERTER_ROUND_WAIT_MS));
+            }
+          }
+          if (advanced) {
+            levelsPassed++;
+            usedWords = new Set();
+            lastCategory = '';
+            candidates = [];
+            dynamicFetching = false;
+            failedCount = 0;
+            continue;
+          }
+          logEvent('Blitzwissen 结算页无法通过，停止。', 'error');
+          showStatus('Blitzwissen 结算页无法通过。', true);
+          break;
+        }
+
+        if (!isBlitzwissenActive()) {
+          logEvent('Blitzwissen 页面消失，共通过 ' + levelsPassed + ' 关。');
+          break;
+        }
+
+        const wahl = document.querySelector('.bw-wahl');
+        if (wahl && isVisible(wahl)) {
+          ensureBlitzFocus();
+          const bestIdx = pickBestBlitzCategoryIndex();
+          const cards = [...document.querySelectorAll('.bw-wahl .bw-karte')];
+          const chosenCard = cards[bestIdx];
+          const chosenName = chosenCard?.querySelector('.bw-karte-name')?.textContent.replace(/\s+/g, ' ').trim() || '';
+          logEvent('选择分类 ' + (bestIdx + 1) + '：' + chosenName);
+          const flaeche = document.querySelector('.sp-flaeche') || document;
+          dispatchWoerterKey(flaeche, String(bestIdx + 1));
+          await new Promise(r => setTimeout(r, 450));
+          if (document.querySelector('.bw-wahl') && isVisible(document.querySelector('.bw-wahl'))) {
+            if (chosenCard) chosenCard.click();
+            await new Promise(r => setTimeout(r, 450));
+          }
+          continue;
+        }
+
+        const lauf = document.querySelector('.bw-lauf');
+        if (lauf && isVisible(lauf)) {
+          ensureBlitzFocus();
+          const category = readBlitzCategory();
+          const flaeche = document.querySelector('.sp-flaeche') || document;
+
+          if (category !== lastCategory) {
+            logEvent('当前分类：' + category);
+            lastCategory = category;
+            wikiWords = [];
+            wikiOnly = false;
+            usedWords = new Set();
+            candidates = [];
+            dynamicFetching = false;
+            failedCount = 0;
+
+            const list = matchBlitzList(category);
+            const examples = extractExampleWords(category);
+            const merged = [...new Set([...examples, ...list])];
+            candidates = merged.sort((a, b) => a.length - b.length);
+            if (candidates.length > 0) {
+              logEvent('本地候选词 ' + candidates.length + ' 个，后台同时查询维基百科…');
+            } else {
+              logEvent('本地无匹配，立即查询维基百科…');
+            }
+
+            dynamicFetching = true;
+            const catSnapshot = category;
+            fetchDynamicWords(category).then(extra => {
+              if (catSnapshot !== lastCategory) return;
+              dynamicFetching = false;
+              if (extra.length >= 10) {
+                wikiWords = extra;
+                wikiOnly = true;
+                logEvent('维基百科已连接，返回 ' + extra.length + ' 个词；优先使用维基词，本地词库作为备用。');
+              } else if (extra.length > 0) {
+                candidates = [...new Set([...candidates, ...extra])];
+                logEvent('维基百科只返回 ' + extra.length + ' 个词（少于 10 个），仍以本地词库为主。', 'warn');
+              } else {
+                logEvent('维基百科未返回可用词。', 'warn');
+              }
+            }).catch(() => {
+              if (catSnapshot === lastCategory) dynamicFetching = false;
+            });
+          }
+
+          const progress = readBlitzProgress();
+          if (progress.found >= progress.total) {
+            logEvent('达到 ' + progress.found + '/' + progress.total + '，等待结算。');
+            await new Promise(r => setTimeout(r, 400));
+            continue;
+          }
+
+          let word = '';
+          const takeWord = () => {
+            while (candidates.length > 0) {
+              const next = candidates.shift();
+              if (next && !usedWords.has(next)) return next;
+            }
+            return '';
+          };
+          if (wikiOnly || failedCount >= 3) {
+            const wikiWord = wikiWords.find(w => !usedWords.has(w));
+            if (wikiWord) word = wikiWord;
+          }
+          if (!word) word = takeWord();
+          if (!word && dynamicFetching) {
+            for (let wait = 0; wait < 20 && dynamicFetching && !stopRequested; wait++) {
+              await new Promise(r => setTimeout(r, 80));
+            }
+            word = takeWord();
+          }
+
+          if (!word) {
+            logEvent('候选词耗尽，等待或结束。', 'warn');
+            if (failedCount > 10) break;
+            failedCount++;
+            await new Promise(r => setTimeout(r, 200));
+            continue;
+          }
+
+          await clearBlitzField(flaeche);
+          logEvent('输入第 ' + (progress.found + 1) + '/' + progress.total + ' 个词：' + word);
+
+          for (const ch of word) {
+            if (stopRequested) throw new Error('Automation stopped.');
+            dispatchWoerterKey(flaeche, ch);
+            await new Promise(r => setTimeout(r, charDelay));
+          }
+          dispatchWoerterKey(flaeche, '\n');
+          await new Promise(r => setTimeout(r, 140));
+
+          const after = readBlitzProgress();
+          if (after.found > progress.found) {
+            usedWords.add(word);
+            failedCount = 0;
+            logEvent('命中！进度 ' + after.found + '/' + after.total + '。');
+          } else {
+            usedWords.add(word);
+            failedCount++;
+            logEvent('未命中：' + word, 'warn');
+            await clearBlitzField(flaeche);
+            if (failedCount > 25) {
+              logEvent('连续未命中过多，停止。', 'error');
+              showStatus('Blitzwissen 连续未命中，已停止。', true);
+              break;
+            }
+          }
+          continue;
+        }
+
+        await new Promise(r => setTimeout(r, 100));
+      }
+
+      logEvent('Blitzwissen 结束，共通过 ' + levelsPassed + ' 关。');
+      showStatus('Blitzwissen：' + levelsPassed + ' 关');
+    } catch (e) {
+      if (stopRequested) {
+        logEvent('Blitzwissen 被停止。', 'warn');
+        showStatus('Stopped by Space.');
+      } else {
+        logEvent('Blitzwissen 出错：' + e.message, 'error');
+        showStatus(e.message, true);
+      }
+    } finally {
+      typing = false;
+      stopRequested = false;
+    }
+  }
+
+  // ============================================================
 
   document.addEventListener('keydown', event => {
     if (spaceStopEnabled && event.isTrusted &&
@@ -1752,7 +2768,7 @@
       return;
     }
 
-    // ★ Duell 分支
+    // ★ Duell / Rennen 分支
     if (isDuellActive()) {
       event.preventDefault();
       event.stopPropagation();
@@ -1760,7 +2776,7 @@
       if (mode === 'continue' || mode === 'finish') {
         void runDuell();
       } else {
-        showStatus('Duell 请按 3 启动自动输入。');
+        showStatus('Duell / Rennen 请按 3 启动自动输入。');
       }
       return;
     }
@@ -1774,6 +2790,19 @@
         void runTresor();
       } else {
         showStatus('Tresor 请按 3 启动自动输入。');
+      }
+      return;
+    }
+
+    // ★ Blitzwissen 分支
+    if (isBlitzwissenActive()) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      if (mode === 'continue' || mode === 'finish') {
+        void runBlitzwissen();
+      } else {
+        showStatus('Blitzwissen 请按 3 启动自动输入。');
       }
       return;
     }

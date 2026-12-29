@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Digiversum DOM Text Helper",
-  "version": "1.0.0",
-  "description": "按 1 完成一个部分，按 2 以完成一个项目的练习，或按 3 某个项目的全自动。",
+  "version": "1.2.0",
+  "description": "Digiversum typing helper with auto-play for exercises, Wörterregen, Duell, Rennen, Tresor knacken and Blitzwissen.",
   "permissions": ["storage"],
   "action": {
     "default_title": "Digiversum 设置",
