@@ -179,4 +179,8 @@ digiversum-helper/
 
 ## 许可
 
-本项目采用 MIT License，详见 [LICENSE](LICENSE)。
+本仓库未附加开源许可证，默认保留所有权利（All rights reserved）。
+
+- 仅供个人学习、研究与自用
+- 未经作者许可，请勿重新分发、二次修改后公开发布或用于商业用途
+- 如需引用或复用部分代码，请先联系作者
