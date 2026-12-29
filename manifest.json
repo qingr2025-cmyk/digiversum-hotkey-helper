@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Digiversum DOM Text Helper",
+  "version": "1.3.0",
+  "description": "Press 1 for one part, enable 2 to finish an exercise, or use 3 for continuous lessons.",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Digiversum 设置",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://app.digiversum.at/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
