@@ -2,6 +2,7 @@
   'use strict';
 
   const delayInput = document.getElementById('delay');
+  const layoutInput = document.getElementById('keyboard-layout');
   const key1Input = document.getElementById('key1-enabled');
   const autoRunInput = document.getElementById('auto-run');
   const key3Input = document.getElementById('key3-enabled');
@@ -19,8 +20,13 @@
     logOutput.scrollTop = logOutput.scrollHeight;
   }
 
+  function normalizeLayout(value) {
+    return value === 'us' ? 'us' : 'de';
+  }
+
   chrome.storage.local.get({
     typeDelayMs: 60,
+    keyboardLayout: 'de',
     key1Enabled: true,
     autoRunKey2: false,
     key3Enabled: true,
@@ -28,6 +34,7 @@
     activityLog: []
   }, settings => {
     delayInput.value = String(settings.typeDelayMs);
+    layoutInput.value = normalizeLayout(settings.keyboardLayout);
     key1Input.checked = Boolean(settings.key1Enabled);
     autoRunInput.checked = Boolean(settings.autoRunKey2);
     key3Input.checked = Boolean(settings.key3Enabled);
@@ -73,6 +80,7 @@
     status.textContent = '正在保存并重新加载…';
     chrome.storage.local.set({
       typeDelayMs: delay,
+      keyboardLayout: normalizeLayout(layoutInput.value),
       key1Enabled: key1Input.checked,
       autoRunKey2: autoRunInput.checked,
       key3Enabled: key3Input.checked,

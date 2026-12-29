@@ -13,18 +13,21 @@
   let autoRunKey2 = false;
   let key3Enabled = true;
   let spaceStopEnabled = true;
+  let keyboardLayout = 'de';
   let logWriteQueue = Promise.resolve();
 
   chrome.storage.local.get({
     key1Enabled: true,
     autoRunKey2: false,
     key3Enabled: true,
-    spaceStopEnabled: true
+    spaceStopEnabled: true,
+    keyboardLayout: 'de'
   }, settings => {
     key1Enabled = Boolean(settings.key1Enabled);
     autoRunKey2 = Boolean(settings.autoRunKey2);
     key3Enabled = Boolean(settings.key3Enabled);
     spaceStopEnabled = Boolean(settings.spaceStopEnabled);
+    keyboardLayout = settings.keyboardLayout === 'us' ? 'us' : 'de';
     if (hasRecentContinuousKey3Session()) {
       if (key3Enabled) {
         void resumeContinuousKey3();
@@ -40,6 +43,9 @@
     if (changes.autoRunKey2) autoRunKey2 = Boolean(changes.autoRunKey2.newValue);
     if (changes.key3Enabled) key3Enabled = Boolean(changes.key3Enabled.newValue);
     if (changes.spaceStopEnabled) spaceStopEnabled = Boolean(changes.spaceStopEnabled.newValue);
+    if (changes.keyboardLayout) {
+      keyboardLayout = changes.keyboardLayout.newValue === 'us' ? 'us' : 'de';
+    }
   });
 
   function readTypeDelay() {
@@ -152,8 +158,13 @@
     } else if (character === ' ') {
       code = 'Space';
     } else if (/^[a-z]$/i.test(character)) {
-      code = 'Key' + character.toUpperCase();
-      shiftKey = character !== character.toLowerCase();
+      const lower = character.toLowerCase();
+      let codeLetter;
+      if (lower === 'z') codeLetter = keyboardLayout === 'de' ? 'Y' : 'Z';
+      else if (lower === 'y') codeLetter = keyboardLayout === 'de' ? 'Z' : 'Y';
+      else codeLetter = lower.toUpperCase();
+      code = 'Key' + codeLetter;
+      shiftKey = character !== lower;
     } else if (/^[0-9]$/.test(character)) {
       code = 'Digit' + character;
     } else if (character === 'ö' || character === 'Ö') {
@@ -1069,16 +1080,13 @@
 
   // ============================================================
   //  Wörterregen 自动玩
-  //   - 德语 QWERTZ 布局（z↔KeyY, y↔KeyZ）
-  //   - 结算页用 Enter，3 轮 × 3 次，超时报错停止
-  //   - 结算页派发目标用 document（.sp-flaeche 被 inert）
   // ============================================================
 
   const WOERTER_IDLE_TIMEOUT_MS = 15000;
-  const WOERTER_SPACE_ROUNDS = 3;       // 最多 3 轮
-  const WOERTER_SPACE_PER_ROUND = 3;    // 每轮 3 次
-  const WOERTER_SPACE_GAP_MS = 50;      // 同一轮 3 次之间的间隔
-  const WOERTER_ROUND_WAIT_MS = 1000;   // 每轮之间判断/等待的 1 秒
+  const WOERTER_SPACE_ROUNDS = 3;
+  const WOERTER_SPACE_PER_ROUND = 3;
+  const WOERTER_SPACE_GAP_MS = 50;
+  const WOERTER_ROUND_WAIT_MS = 1000;
 
   function isWoerterregenActive() {
     return !!document.querySelector('.sp-flaeche[aria-label*="Wörterregen"]') ||
@@ -1086,10 +1094,8 @@
   }
 
   function isWoerterResultScreenVisible() {
-    // 通用：所有"继续"对话框都带 .lv-weiter 按钮
     const weiter = document.querySelector('.lv-weiter');
     if (weiter && isVisible(weiter)) return true;
-    // 兜底：两种对话框容器
     const karte = document.querySelector('.lv-karte.lv-lage');
     if (karte && isVisible(karte)) return true;
     const feier = document.querySelector('.lv-feier');
@@ -1156,10 +1162,9 @@
       legacyCharCode = 32;
     } else if (/^[a-zA-Z]$/.test(character)) {
       const lower = character.toLowerCase();
-      // 德语 QWERTZ 布局：z↔KeyY、y↔KeyZ
       let codeLetter;
-      if (lower === 'z') codeLetter = 'Y';
-      else if (lower === 'y') codeLetter = 'Z';
+      if (lower === 'z') codeLetter = keyboardLayout === 'de' ? 'Y' : 'Z';
+      else if (lower === 'y') codeLetter = keyboardLayout === 'de' ? 'Z' : 'Y';
       else codeLetter = lower.toUpperCase();
       code = 'Key' + codeLetter;
       shiftKey = character !== lower;
@@ -1244,7 +1249,6 @@
       while (!stopRequested && loopGuard < 100000) {
         loopGuard++;
 
-        // ★ 结算页优先处理：只用 Enter，3 轮 × 3 次，超时报错停止
         if (isWoerterResultScreenVisible()) {
           const levelLabel = readWoerterLevelLabel();
           logEvent('检测到结算页：' + (levelLabel || '未知关卡') + '，只用回车自动继续。');
@@ -1254,7 +1258,6 @@
           for (let round = 1; round <= WOERTER_SPACE_ROUNDS && !stopRequested; round++) {
             for (let i = 0; i < WOERTER_SPACE_PER_ROUND; i++) {
               if (stopRequested) break;
-              // 结算页时 .sp-flaeche 被 inert，事件派发到 document
               dispatchWoerterKey(document, '\n');
               await new Promise(r => setTimeout(r, WOERTER_SPACE_GAP_MS));
             }
@@ -1305,7 +1308,6 @@
         }
         noWordSince = Date.now();
 
-        // --y 越大越接近底部，先打最危险的
         words.sort((a, b) => b.y - a.y);
         const target = words[0];
         logEvent('目标词：' + target.fullText + '（剩余 ' +
@@ -1344,12 +1346,7 @@
   }
 
   // ============================================================
-
-  // ============================================================
   //  Duell 自动玩（对战打字游戏）
-  //   - 结构同 .tf 普通练习，但没有 .tf-lauf 进度条
-  //   - 每轮只发 .tf-aktuell 的第一个字符，避免竞态
-  //   - 结算页复用 Wörterregen 的 Enter 逻辑
   // ============================================================
 
   function isDuellActive() {
@@ -1395,7 +1392,6 @@
       while (!stopRequested && loopGuard < 200000) {
         loopGuard++;
 
-        // 结算页优先处理（复用 Wörterregen 的 Enter 逻辑）
         if (isWoerterResultScreenVisible()) {
           const levelLabel = readWoerterLevelLabel();
           logEvent('Duell 结算页：' + (levelLabel || '未知关卡') + '，用回车继续。');
@@ -1454,7 +1450,6 @@
         dispatchLessonKey(target, ch);
         totalTyped++;
 
-        // Duell 是实时竞速：至少等 15ms，防止游戏还没处理完就读到旧字符
         const effDelay = Math.max(typeDelayMs, 15);
         await new Promise(r => setTimeout(r, effDelay));
       }
@@ -1474,6 +1469,234 @@
       stopRequested = false;
     }
   }
+
+  // ============================================================
+  //  Tresor knacken 自动玩（记忆序列 / Simon-Says）
+  //   - 只记 data-z='an' 的序列项；dran / falsch / zu 跳过
+  //   - 按 kappe 显示的字符（L/G/R/Z...）重放，避免布局/位置混淆
+  //   - 每发一个键检查 falsch，按错立刻停
+  // ============================================================
+
+  function isTresorActive() {
+    return !!document.querySelector('.sp-flaeche[aria-label*="Tresor knacken"]') ||
+           !!document.querySelector('.tr-tresor');
+  }
+
+  function ensureTresorFocus() {
+    const flaeche = document.querySelector('.sp-flaeche');
+    if (!flaeche) return false;
+
+    if (flaeche.getAttribute('data-fokus') === 'nein') {
+      const fokusBtn = document.querySelector('.tf-fokus');
+      if (fokusBtn && isVisible(fokusBtn)) {
+        fokusBtn.click();
+      }
+    }
+    if (document.activeElement !== flaeche) {
+      flaeche.focus({ preventScroll: true });
+    }
+    return true;
+  }
+
+  function readTresorStatus() {
+    const status = document.querySelector('.tr-status');
+    return status ? status.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+
+  async function runTresor() {
+    if (typing) return;
+    typing = true;
+    stopRequested = false;
+    let pollTimer = null;
+    try {
+      const typeDelayMs = await readTypeDelay();
+      logEvent('开始 Tresor knacken 自动玩。');
+
+      const kappenSel = '.tr-folge .tr-kappe';
+      let sequence = [];
+      let lastSnapshot = [];
+      let lastStatus = '';
+      let idleLoops = 0;
+      let boxesPassed = 0;
+      let replayAttempted = false;
+
+      const snap = () => {
+        const arr = [];
+        for (const el of document.querySelectorAll(kappenSel)) {
+          arr.push((el.getAttribute('data-z') || '') + '|' +
+            (el.className || '') + '|' + el.textContent.trim());
+        }
+        return arr;
+      };
+
+      lastSnapshot = snap();
+
+      const pollKappen = () => {
+        const kappen = [...document.querySelectorAll(kappenSel)];
+        for (let i = 0; i < kappen.length; i++) {
+          const el = kappen[i];
+          const dataZ = el.getAttribute('data-z') || '';
+          const cls = el.className || '';
+          const text = el.textContent.trim();
+          const sig = dataZ + '|' + cls + '|' + text;
+          if (sig === (lastSnapshot[i] || '')) continue;
+
+          const prevZ = (lastSnapshot[i] || '').split('|')[0];
+          if (dataZ === 'an' && prevZ !== 'an') {
+            sequence.push({ index: i, text });
+            logEvent('k' + (i + 1) + ' 亮起：t=' + text);
+          }
+          lastSnapshot[i] = sig;
+        }
+      };
+
+      pollTimer = setInterval(pollKappen, 50);
+
+      let loopGuard = 0;
+      while (!stopRequested && loopGuard < 10000) {
+        loopGuard++;
+
+        if (isWoerterResultScreenVisible()) {
+          logEvent('Tresor 结算页，回车继续。');
+          for (let round = 1; round <= WOERTER_SPACE_ROUNDS && !stopRequested; round++) {
+            for (let i = 0; i < WOERTER_SPACE_PER_ROUND; i++) {
+              if (stopRequested) break;
+              dispatchWoerterKey(document, '\n');
+              await new Promise(r => setTimeout(r, WOERTER_SPACE_GAP_MS));
+            }
+            if (await waitForWoerterLevelGone(WOERTER_ROUND_WAIT_MS)) break;
+            if (round < WOERTER_SPACE_ROUNDS) {
+              await new Promise(r => setTimeout(r, WOERTER_ROUND_WAIT_MS));
+            }
+          }
+          continue;
+        }
+
+        if (!isTresorActive()) {
+          logEvent('Tresor 页面消失，共破解 ' + boxesPassed + ' 个。');
+          break;
+        }
+
+        ensureTresorFocus();
+
+        const anyFalsch = [...document.querySelectorAll(kappenSel)].some(
+          el => el.getAttribute('data-z') === 'falsch'
+        );
+        if (anyFalsch) {
+          logEvent('检测到 falsch（按错），停止自动化。', 'error');
+          showStatus('Tresor 按错，已停止。', true);
+          break;
+        }
+
+        const status = readTresorStatus();
+        if (status !== lastStatus) {
+          logEvent('Tresor 状态：' + status);
+          lastStatus = status;
+          idleLoops = 0;
+          replayAttempted = false;   // ★ 状态变化时允许下一轮重放
+        } else {
+          idleLoops++;
+        }
+
+        if (/bereit/i.test(status)) {
+          sequence = [];
+          replayAttempted = false;
+          lastSnapshot = snap();
+          const flaeche = document.querySelector('.sp-flaeche') || document;
+          dispatchWoerterKey(flaeche, ' ');
+          logEvent('按空格开始新序列。');
+          await new Promise(r => setTimeout(r, 400));
+          continue;
+        }
+
+        if (/jetzt blind/i.test(status)) {
+          if (sequence.length === 0) {
+            if (idleLoops > 30) {
+              logEvent('序列为空（启动时机可能不对），退出。', 'warn');
+              break;
+            }
+            await new Promise(r => setTimeout(r, 200));
+            continue;
+          }
+          if (replayAttempted) {
+            await new Promise(r => setTimeout(r, 300));
+            continue;
+          }
+          replayAttempted = true;
+
+          const seq = sequence.slice();
+          sequence = [];   // ★ 立即清空原数组，等下一轮重新记录
+          logEvent('重放序列（' + seq.length + ' 项）：' +
+            seq.map(ev => 'k' + (ev.index + 1) + '(' + ev.text + ')').join(' → '));
+
+          const hasText = seq.every(ev => ev.text && ev.text.length === 1);
+          const delay = Math.max(80, typeDelayMs || 120);
+          logEvent('重放模式：' + (hasText ? '按显示的字符' : '1/2/3 位置') +
+            '，间隔 ' + delay + 'ms');
+
+          const flaeche = document.querySelector('.sp-flaeche') || document;
+          for (const ev of seq) {
+            if (stopRequested) break;
+            const key = hasText ? ev.text : String(ev.index + 1);
+            logEvent('发送 ' + JSON.stringify(key));
+            dispatchWoerterKey(flaeche, key);
+            await new Promise(r => setTimeout(r, delay));
+
+            const nowFalsch = [...document.querySelectorAll(kappenSel)].some(
+              el => el.getAttribute('data-z') === 'falsch'
+            );
+            if (nowFalsch) {
+              logEvent('按键 ' + JSON.stringify(key) + ' 后出现 falsch，停止。', 'error');
+              break;
+            }
+          }
+
+          await new Promise(r => setTimeout(r, 1500));
+          continue;
+        }
+
+        if (/knack|geschafft/i.test(status)) {
+          boxesPassed++;
+          sequence = [];
+          replayAttempted = false;
+          logEvent('保险箱破解！共 ' + boxesPassed + ' 个。');
+          await new Promise(r => setTimeout(r, 800));
+          continue;
+        }
+
+        if (/alarm|fehler/i.test(status)) {
+          logEvent('警报/错误！', 'error');
+          showStatus('Tresor 警报。', true);
+          break;
+        }
+
+        if (idleLoops > 100) {
+          logEvent('状态长时间无变化，退出。', 'warn');
+          break;
+        }
+
+        await new Promise(r => setTimeout(r, 150));
+      }
+
+      logEvent('Tresor 结束，共破解 ' + boxesPassed + ' 个。');
+      showStatus('Tresor：' + boxesPassed + ' 个保险箱');
+    } catch (e) {
+      if (stopRequested) {
+        logEvent('Tresor 被停止。', 'warn');
+        showStatus('Stopped by Space.');
+      } else {
+        logEvent('Tresor 出错：' + e.message, 'error');
+        showStatus(e.message, true);
+      }
+    } finally {
+      if (pollTimer) clearInterval(pollTimer);
+      typing = false;
+      stopRequested = false;
+    }
+  }
+
+  // ============================================================
+
   document.addEventListener('keydown', event => {
     if (spaceStopEnabled && event.isTrusted &&
         (event.code === 'Space' || event.key === ' ') && typing &&
@@ -1538,6 +1761,19 @@
         void runDuell();
       } else {
         showStatus('Duell 请按 3 启动自动输入。');
+      }
+      return;
+    }
+
+    // ★ Tresor 分支
+    if (isTresorActive()) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      if (mode === 'continue' || mode === 'finish') {
+        void runTresor();
+      } else {
+        showStatus('Tresor 请按 3 启动自动输入。');
       }
       return;
     }
