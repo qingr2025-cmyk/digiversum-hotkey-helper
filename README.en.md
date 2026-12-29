@@ -178,4 +178,8 @@ This project is not affiliated with Digiversum. For personal study and technical
 
 ## License
 
-Licensed under the MIT License. See [LICENSE](LICENSE).
+No open-source license is attached to this repository. All rights reserved by default.
+
+- For personal study, research, and private use only
+- Do not redistribute, republish modified versions, or use commercially without the author's permission
+- Contact the author before reusing any part of the code
