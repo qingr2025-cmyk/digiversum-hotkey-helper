@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Digiversum DOM Text Helper",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Digiversum typing helper with auto-play for exercises, Wörterregen, Duell, Rennen, Tresor knacken and Blitzwissen.",
   "permissions": ["storage"],
   "icons": {
