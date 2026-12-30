@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">中文</a> · <a href="README.de.md">Deutsch</a>
+  <a href="README.md">简体中文</a> · <a href="README.de.md">Deutsch</a>
 </p>
 
 > **Documentation note**: The Chinese version of this documentation is the original and authoritative source. The English and German versions are AI-translated for reference only; in case of any semantic discrepancy, the Chinese version prevails.
