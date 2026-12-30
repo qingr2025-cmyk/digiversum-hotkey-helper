@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Digiversum-DOM-Helper/icons/icon-128.png" width="128" height="128" alt="Digiversum DOM Text Helper">
+  <img src="icons/icon-128.png" width="128" height="128" alt="Digiversum DOM Text Helper">
 </p>
 
 <h1 align="center">Digiversum DOM Text Helper</h1>
@@ -19,7 +19,7 @@
   <a href="README.en.md">English</a> · <a href="README.de.md">Deutsch</a>
 </p>
 
-> **文档说明**：本仓库以中文文档为原始版本。English 与 Deutsch 版本由 AI 翻译生成，仅供阅读参考；如存在语义差异，请以中文版本为准。
+> **文档说明**：本仓库以简体中文文档为原始版本。English 与 Deutsch 版本由 AI 翻译生成，仅供阅读参考；如存在语义差异，请以简体中文版本为准。
 
 ---
 
@@ -66,7 +66,7 @@
 ### 从源码安装
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
+git clone https://github.com/qingr2025-cmyk/digiversum-hotkey-helper.git
 ```
 
 在扩展页面点击「加载解压缩的扩展」，选择包含 `manifest.json` 的目录。
@@ -173,7 +173,7 @@ Digiversum 使用德语 QWERTZ 布局，与美式 QWERTY 的主要差异：
 ## 文件结构
 
 ```text
-digiversum-helper/
+digiversum-hotkey-helper/
 ├─ icons/
 │  ├─ icon.svg
 │  ├─ icon-16.png
@@ -184,7 +184,7 @@ digiversum-helper/
 ├─ popup.html       设置面板 UI
 ├─ popup.js         设置面板逻辑
 ├─ content.js       注入页面的自动化核心逻辑
-├─ README.md        中文说明
+├─ README.md        简体中文说明
 ├─ README.en.md     English documentation
 └─ README.de.md     Deutsche Dokumentation
 ```
