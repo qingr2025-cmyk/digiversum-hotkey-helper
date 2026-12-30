@@ -5,8 +5,8 @@
 <h1 align="center">Digiversum DOM Text Helper</h1>
 
 <p align="center">
-  <a href="../../releases"><img src="https://img.shields.io/github/v/release/<your-username>/<repo-name>?color=0ea5e9" alt="Release"></a>
-  <a href="manifest.json"><img src="https://img.shields.io/badge/manifest-v3-16a34a" alt="Manifest V3"></a>
+  <a href="../../releases"><img src="https://img.shields.io/github/v/release/qingr2025-cmyk/digiversum-hotkey-helper?color=0ea5e9" alt="Release"></a>
+  <a href="Digiversum-DOM-Helper/manifest.json"><img src="https://img.shields.io/badge/manifest-v3-16a34a" alt="Manifest V3"></a>
   <a href="README.en.md"><img src="https://img.shields.io/badge/license-All%20Rights%20Reserved-64748b" alt="License"></a>
   <a href="https://app.digiversum.at"><img src="https://img.shields.io/badge/platform-Digiversum-3b82f6" alt="Platform"></a>
 </p>
@@ -19,7 +19,7 @@
   <a href="README.md">简体中文</a> · <a href="README.de.md">Deutsch</a>
 </p>
 
-> **Documentation note**: The Chinese version of this documentation is the original and authoritative source. The English and German versions are AI-translated for reference only; in case of any semantic discrepancy, the Chinese version prevails.
+> **Documentation note**: The Simplified Chinese version of this documentation is the original and authoritative source. The English and German versions are AI-translated for reference only; in case of any semantic discrepancy, the Simplified Chinese version prevails.
 
 ---
 
@@ -60,16 +60,16 @@
 2. Extract it to a fixed directory
 3. Open `edge://extensions` (or `chrome://extensions`)
 4. Enable **Developer mode**
-5. Click **Load unpacked** and select the extracted directory containing `manifest.json`
+5. Click **Load unpacked** and select the **`Digiversum-DOM-Helper`** directory (the one containing `manifest.json`)
 6. Open `app.digiversum.at` and click the extension icon to configure
 
 ### From source
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
+git clone https://github.com/qingr2025-cmyk/digiversum-hotkey-helper.git
 ```
 
-In the extensions page click **Load unpacked** and select the directory containing `manifest.json`.
+The extension itself lives in the `Digiversum-DOM-Helper/` directory. In the extensions page click **Load unpacked** and select that directory.
 
 ---
 
@@ -159,7 +159,7 @@ Open the popup, uncheck the corresponding option, and save.
 
 ## Permissions
 
-Declared in `manifest.json`:
+Declared in `Digiversum-DOM-Helper/manifest.json`:
 
 | Permission | Purpose |
 |---|---|
@@ -173,20 +173,21 @@ No network-request permission. No data is sent to any server. No pages other tha
 ## File structure
 
 ```text
-digiversum-helper/
-├─ icons/
-│  ├─ icon.svg
-│  ├─ icon-16.png
-│  ├─ icon-32.png
-│  ├─ icon-48.png
-│  └─ icon-128.png
-├─ manifest.json    Extension manifest (version, permissions, content script)
-├─ popup.html       Settings panel UI
-├─ popup.js         Settings panel logic
-├─ content.js       Core automation logic injected into pages
-├─ README.md        Chinese documentation
-├─ README.en.md     English documentation
-└─ README.de.md     German documentation
+digiversum-hotkey-helper/
+├─ Digiversum-DOM-Helper/
+│  ├─ icons/
+│  │  ├─ icon.svg
+│  │  ├─ icon-16.png
+│  │  ├─ icon-32.png
+│  │  ├─ icon-48.png
+│  │  └─ icon-128.png
+│  ├─ manifest.json    Extension manifest (version, permissions, content script)
+│  ├─ popup.html       Settings panel UI
+│  ├─ popup.js         Settings panel logic
+│  └─ content.js       Core automation logic injected into pages
+├─ README.md           Simplified Chinese documentation
+├─ README.en.md        English documentation
+└─ README.de.md        German documentation
 ```
 
 ---
