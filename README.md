@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="icons/icon-128.png" width="128" height="128" alt="Digiversum DOM Text Helper">
+  <img src="Digiversum-DOM-Helper/icons/icon-128.png" width="128" height="128" alt="Digiversum DOM Text Helper">
 </p>
 
 <h1 align="center">Digiversum DOM Text Helper</h1>
 
 <p align="center">
   <a href="../../releases"><img src="https://img.shields.io/github/v/release/qingr2025-cmyk/digiversum-hotkey-helper?color=0ea5e9" alt="Release"></a>
-  <a href="manifest.json"><img src="https://img.shields.io/badge/manifest-v3-16a34a" alt="Manifest V3"></a>
+  <a href="Digiversum-DOM-Helper/manifest.json"><img src="https://img.shields.io/badge/manifest-v3-16a34a" alt="Manifest V3"></a>
   <a href="README.md"><img src="https://img.shields.io/badge/license-All%20Rights%20Reserved-64748b" alt="License"></a>
   <a href="https://app.digiversum.at"><img src="https://img.shields.io/badge/platform-Digiversum-3b82f6" alt="Platform"></a>
 </p>
@@ -60,7 +60,7 @@
 2. 解压到固定目录
 3. 打开 `edge://extensions`（Chrome 为 `chrome://extensions`）
 4. 开启「开发人员模式」
-5. 点击「加载解压缩的扩展」，选择解压后包含 `manifest.json` 的目录
+5. 点击「加载解压缩的扩展」，选择 **`Digiversum-DOM-Helper`** 目录（包含 `manifest.json` 的那一层）
 6. 打开 `app.digiversum.at`，点击扩展图标进行配置
 
 ### 从源码安装
@@ -69,7 +69,7 @@
 git clone https://github.com/qingr2025-cmyk/digiversum-hotkey-helper.git
 ```
 
-在扩展页面点击「加载解压缩的扩展」，选择包含 `manifest.json` 的目录。
+仓库内扩展位于 `Digiversum-DOM-Helper/` 目录。在扩展页面点击「加载解压缩的扩展」，选择该目录即可。
 
 ---
 
@@ -159,7 +159,7 @@ Digiversum 使用德语 QWERTZ 布局，与美式 QWERTY 的主要差异：
 
 ## 权限
 
-`manifest.json` 中声明的权限：
+`Digiversum-DOM-Helper/manifest.json` 中声明的权限：
 
 | 权限 | 用途 |
 |---|---|
@@ -174,19 +174,20 @@ Digiversum 使用德语 QWERTZ 布局，与美式 QWERTY 的主要差异：
 
 ```text
 digiversum-hotkey-helper/
-├─ icons/
-│  ├─ icon.svg
-│  ├─ icon-16.png
-│  ├─ icon-32.png
-│  ├─ icon-48.png
-│  └─ icon-128.png
-├─ manifest.json    扩展清单（版本、权限、内容脚本）
-├─ popup.html       设置面板 UI
-├─ popup.js         设置面板逻辑
-├─ content.js       注入页面的自动化核心逻辑
-├─ README.md        简体中文说明
-├─ README.en.md     English documentation
-└─ README.de.md     Deutsche Dokumentation
+├─ Digiversum-DOM-Helper/
+│  ├─ icons/
+│  │  ├─ icon.svg
+│  │  ├─ icon-16.png
+│  │  ├─ icon-32.png
+│  │  ├─ icon-48.png
+│  │  └─ icon-128.png
+│  ├─ manifest.json    扩展清单（版本、权限、内容脚本）
+│  ├─ popup.html       设置面板 UI
+│  ├─ popup.js         设置面板逻辑
+│  └─ content.js       注入页面的自动化核心逻辑
+├─ README.md           简体中文说明
+├─ README.en.md        English documentation
+└─ README.de.md        Deutsche Dokumentation
 ```
 
 ---
