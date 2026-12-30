@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icons/icon-128.png" width="128" height="128" alt="Digiversum DOM Text Helper">
+  <img src="Digiversum-DOM-Helper/icons/icon-128.png" width="128" height="128" alt="Digiversum DOM Text Helper">
 </p>
 
 <h1 align="center">Digiversum DOM Text Helper</h1>
