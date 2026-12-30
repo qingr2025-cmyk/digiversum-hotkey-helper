@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">中文</a> · <a href="README.en.md">English</a> · <a href="README.de.md">Deutsch</a>
+  <a href="README.en.md">English</a> · <a href="README.de.md">Deutsch</a>
 </p>
 
 > **文档说明**：本仓库以中文文档为原始版本。English 与 Deutsch 版本由 AI 翻译生成，仅供阅读参考；如存在语义差异，请以中文版本为准。
