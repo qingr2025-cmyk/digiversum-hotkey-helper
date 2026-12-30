@@ -1,10 +1,25 @@
-[中文](README.md) · [English](README.en.md) · [Deutsch](README.de.md)
+<p align="center">
+  <img src="Digiversum-DOM-Helper/icons/icon-128.png" width="128" height="128" alt="Digiversum DOM Text Helper">
+</p>
+
+<h1 align="center">Digiversum DOM Text Helper</h1>
+
+<p align="center">
+  <a href="../../releases"><img src="https://img.shields.io/github/v/release/<your-username>/<repo-name>?color=0ea5e9" alt="Release"></a>
+  <a href="manifest.json"><img src="https://img.shields.io/badge/manifest-v3-16a34a" alt="Manifest V3"></a>
+  <a href="README.de.md"><img src="https://img.shields.io/badge/license-All%20Rights%20Reserved-64748b" alt="License"></a>
+  <a href="https://app.digiversum.at"><img src="https://img.shields.io/badge/platform-Digiversum-3b82f6" alt="Platform"></a>
+</p>
+
+<p align="center">
+  Eine Browsererweiterung für die Lernplattform Digiversum – mit automatischem Tippen, automatischem Weiterblättern auf Ergebnis-Seiten und durchgehendem Ausführen über mehrere Übungen und Level hinweg.
+</p>
+
+<p align="center">
+  <a href="README.md">简体中文</a> · <a href="README.en.md">English</a>
+</p>
 
 > **Dokumentationshinweis**: Die chinesische Fassung ist die ursprüngliche und maßgebliche Quelle. Die englische und deutsche Fassung wurden zu Referenzzwecken mit KI übersetzt; bei inhaltlichen Abweichungen gilt die chinesische Fassung.
-
-# Digiversum DOM Text Helper
-
-Browsererweiterung für die Lernplattform [Digiversum](https://app.digiversum.at). Bietet automatisches Tippen, automatisches Weiterblättern auf Ergebnis-Seiten und durchgehendes Ausführen über mehrere Übungen und Level hinweg – für Tipp-Übungen und die zugehörigen Mini-Spiele.
 
 ---
 
@@ -15,7 +30,9 @@ Browsererweiterung für die Lernplattform [Digiversum](https://app.digiversum.at
 - **Neue-Tasten-Übungen** — erkennt das Zielzeichen und sendet die passende Taste samt Modifikatoren
 - **Wörterregen** — automatisch tippen und Levelabschluss behandeln
 - **Duell** — automatisch tippen und nächste Runde starten
+- **Rennen** — automatisch tippen und nächste Runde starten
 - **Tresor knacken** — erfasst die Leuchtsequenz und spielt sie automatisch ab
+- **Blitzwissen** — wählt automatisch eine Kategorie und tippt passende Begriffe, mit lokalen Wortlisten und deutscher Wikipedia als Fallback
 
 ### Tastenkürzel
 
@@ -23,7 +40,7 @@ Browsererweiterung für die Lernplattform [Digiversum](https://app.digiversum.at
 |---|---|
 | `1` | Aktuellen Abschnitt tippen |
 | `2` | Alle Abschnitte der aktuellen Übung tippen |
-| `3` | Dauerbetrieb: tippen, Ergebnisse bestätigen, nächste Übung |
+| `3` | Dauerbetrieb: tippen, Ergebnisse bestätigen, nächste Übung / Runde / Level |
 | `Leertaste` | Laufende Automatik stoppen |
 
 ### Einstellungen
@@ -49,10 +66,10 @@ Browsererweiterung für die Lernplattform [Digiversum](https://app.digiversum.at
 ### Aus dem Quellcode
 
 ```bash
-git clone https://github.com/<your-username>/digiversum-helper.git
+git clone https://github.com/<your-username>/<repo-name>.git
 ```
 
-Auf der Erweiterungsseite **Entpackte Erweiterung laden** anklicken und das Verzeichnis `digiversum-helper/` auswählen.
+Auf der Erweiterungsseite **Entpackte Erweiterung laden** anklicken und das Verzeichnis mit der `manifest.json` auswählen.
 
 ---
 
@@ -62,7 +79,7 @@ Auf der Erweiterungsseite **Entpackte Erweiterung laden** anklicken und das Verz
 2. Erweiterungssymbol anklicken und das Tastaturlayout auf **Deutsch QWERTZ** (Standard) prüfen
 3. Zifferntaste drücken, um die Automatik zu starten:
    - **Reguläre Übungen**: `1` aktueller Abschnitt, `2` alle Abschnitte, `3` abschließen und weiter
-   - **Wörterregen / Duell / Tresor**: `3` zum Starten
+   - **Wörterregen / Duell / Rennen / Tresor / Blitzwissen**: `3` zum Starten
 4. **Leertaste** drücken zum Stoppen
 5. Im Protokoll Fortschritt, bestandene Level und Fehler prüfen
 
@@ -73,10 +90,11 @@ Auf der Erweiterungsseite **Entpackte Erweiterung laden** anklicken und das Verz
 | Reguläre Textübungen | 40–60 |
 | Neue-Tasten-Übungen | 60 |
 | Wörterregen | 20–40 |
-| Duell | 15–30 |
+| Duell / Rennen | 15–30 |
 | Tresor | 80–120 |
+| Blitzwissen | 10–25 |
 
-Der Wert aus **Verzögerung zwischen Zeichen (ms)** wird direkt verwendet. Duell erzwingt mindestens 15 ms.
+Der Wert aus **Verzögerung zwischen Zeichen (ms)** wird direkt verwendet. Duell / Rennen erzwingen mindestens 15 ms.
 
 ---
 
@@ -156,11 +174,16 @@ Keine Netzwerkanfrage-Berechtigung. Keine Datenübertragung an Server. Kein Zugr
 
 ```text
 digiversum-helper/
+├─ icons/
+│  ├─ icon.svg
+│  ├─ icon-16.png
+│  ├─ icon-32.png
+│  ├─ icon-48.png
+│  └─ icon-128.png
 ├─ manifest.json    Manifest (Version, Berechtigungen, Content-Skript)
 ├─ popup.html       UI des Einstellungs-Popups
 ├─ popup.js         Logik des Einstellungs-Popups
 ├─ content.js       Kern-Automatik, in Seiten injiziert
-├─ LICENSE          Lizenz
 ├─ README.md        Chinesische Dokumentation
 ├─ README.en.md     Englische Dokumentation
 └─ README.de.md     Deutsche Dokumentation
@@ -168,6 +191,19 @@ digiversum-helper/
 
 ---
 
+## Changelog
+
+Vollständige Historie auf der [Releases](../../releases)-Seite.
+
+### v1.2.0
+- Automatik für Rennen hinzugefügt
+- Automatik für Blitzwissen mit über 50 lokalen Kategorie-Wortlisten hinzugefügt
+- Blitzwissen fragt deutsche Wikipedia im Hintergrund ab und wechselt bei fehlendem lokalen Treffer auf Wiki-Begriffe
+- Zuordnung von `z`/`y` auf physische Tasten im deutschen Layout korrigiert
+- Deutsche Satzzeichen-Zuordnung und Backspace-Unterstützung in `dispatchLessonKey`
+- Kategorie-Zuordnung für `Insekten und Spinnen`, `Dinge im Garten`, `Österreichische Speisen` korrigiert
+
+---
 
 ## Haftungsausschluss
 
