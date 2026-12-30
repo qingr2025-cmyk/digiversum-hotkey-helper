@@ -5,7 +5,7 @@
 <h1 align="center">Digiversum DOM Text Helper</h1>
 
 <p align="center">
-  <a href="../../releases"><img src="https://img.shields.io/github/v/release/<your-username>/<repo-name>?color=0ea5e9" alt="Release"></a>
+  <a href="../../releases"><img src="https://img.shields.io/github/v/release/qingr2025-cmyk/digiversum-hotkey-helper?color=0ea5e9" alt="Release"></a>
   <a href="manifest.json"><img src="https://img.shields.io/badge/manifest-v3-16a34a" alt="Manifest V3"></a>
   <a href="README.md"><img src="https://img.shields.io/badge/license-All%20Rights%20Reserved-64748b" alt="License"></a>
   <a href="https://app.digiversum.at"><img src="https://img.shields.io/badge/platform-Digiversum-3b82f6" alt="Platform"></a>
