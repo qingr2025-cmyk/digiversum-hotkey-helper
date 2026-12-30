@@ -1,11 +1,25 @@
-[中文](README.md) · [English](README.en.md) · [Deutsch](README.de.md)
+<p align="center">
+  <img src="Digiversum-DOM-Helper/icons/icon-128.png" width="128" height="128" alt="Digiversum DOM Text Helper">
+</p>
+
+<h1 align="center">Digiversum DOM Text Helper</h1>
+
+<p align="center">
+  <a href="../../releases"><img src="https://img.shields.io/github/v/release/<your-username>/<repo-name>?color=0ea5e9" alt="Release"></a>
+  <a href="manifest.json"><img src="https://img.shields.io/badge/manifest-v3-16a34a" alt="Manifest V3"></a>
+  <a href="README.en.md"><img src="https://img.shields.io/badge/license-All%20Rights%20Reserved-64748b" alt="License"></a>
+  <a href="https://app.digiversum.at"><img src="https://img.shields.io/badge/platform-Digiversum-3b82f6" alt="Platform"></a>
+</p>
+
+<p align="center">
+  A browser extension for the Digiversum learning platform, providing auto-typing, automatic result-screen advancing, and continuous multi-exercise execution for typing exercises and bundled games.
+</p>
+
+<p align="center">
+  <a href="README.md">中文</a> · <a href="README.de.md">Deutsch</a>
+</p>
 
 > **Documentation note**: The Chinese version of this documentation is the original and authoritative source. The English and German versions are AI-translated for reference only; in case of any semantic discrepancy, the Chinese version prevails.
-
-
-# Digiversum DOM Text Helper
-
-A browser extension for the [Digiversum](https://app.digiversum.at) learning platform. Provides auto-typing, automatic result-screen advancing, and continuous multi-level / multi-exercise execution for typing exercises and bundled games.
 
 ---
 
@@ -16,7 +30,9 @@ A browser extension for the [Digiversum](https://app.digiversum.at) learning pla
 - **New-key exercises** — detects target symbols and sends the correct key + modifiers
 - **Wörterregen** — auto-typing and automatic level-complete handling
 - **Duell** — auto-typing and automatic next-round handling
+- **Rennen** — auto-typing and automatic next-round handling
 - **Tresor knacken** — records the light sequence and replays it automatically
+- **Blitzwissen** — selects a category automatically, types valid terms, with local word banks and German Wikipedia fallback
 
 ### Shortcuts
 
@@ -24,7 +40,7 @@ A browser extension for the [Digiversum](https://app.digiversum.at) learning pla
 |---|---|
 | `1` | Type the current part |
 | `2` | Type all parts of the current exercise |
-| `3` | Continuous mode: type, advance results, and continue to the next exercise |
+| `3` | Continuous mode: type, advance results, continue to the next exercise / round / level |
 | `Space` | Stop the running automation |
 
 ### Settings panel
@@ -50,10 +66,10 @@ A browser extension for the [Digiversum](https://app.digiversum.at) learning pla
 ### From source
 
 ```bash
-git clone https://github.com/<your-username>/digiversum-helper.git
+git clone https://github.com/<your-username>/<repo-name>.git
 ```
 
-In the extensions page click **Load unpacked** and select the `digiversum-helper/` directory.
+In the extensions page click **Load unpacked** and select the directory containing `manifest.json`.
 
 ---
 
@@ -63,7 +79,7 @@ In the extensions page click **Load unpacked** and select the `digiversum-helper
 2. Click the extension icon and confirm the keyboard layout is **German QWERTZ** (default)
 3. Press a number key to start automation:
    - **Regular exercises**: `1` current part, `2` all parts, `3` finish and go to next
-   - **Wörterregen / Duell / Tresor**: `3` to start
+   - **Wörterregen / Duell / Rennen / Tresor / Blitzwissen**: `3` to start
 4. Press **Space** to stop
 5. Check the activity log for progress, levels passed, and errors
 
@@ -74,10 +90,11 @@ In the extensions page click **Load unpacked** and select the `digiversum-helper
 | Regular text exercises | 40–60 |
 | New-key exercises | 60 |
 | Wörterregen | 20–40 |
-| Duell | 15–30 |
+| Duell / Rennen | 15–30 |
 | Tresor | 80–120 |
+| Blitzwissen | 10–25 |
 
-The value in **Delay between characters (ms)** is used as-is. Duell enforces a 15 ms minimum.
+The value in **Delay between characters (ms)** is used as-is. Duell / Rennen enforce a 15 ms minimum.
 
 ---
 
@@ -157,15 +174,34 @@ No network-request permission. No data is sent to any server. No pages other tha
 
 ```text
 digiversum-helper/
+├─ icons/
+│  ├─ icon.svg
+│  ├─ icon-16.png
+│  ├─ icon-32.png
+│  ├─ icon-48.png
+│  └─ icon-128.png
 ├─ manifest.json    Extension manifest (version, permissions, content script)
 ├─ popup.html       Settings panel UI
 ├─ popup.js         Settings panel logic
 ├─ content.js       Core automation logic injected into pages
-├─ LICENSE          License
 ├─ README.md        Chinese documentation
 ├─ README.en.md     English documentation
 └─ README.de.md     German documentation
 ```
+
+---
+
+## Changelog
+
+See the [Releases](../../releases) page for full history.
+
+### v1.2.0
+- Added auto-play for Rennen
+- Added auto-play for Blitzwissen with 50+ local category word banks
+- Blitzwissen queries German Wikipedia in the background and switches to wiki terms when no local match is found
+- Fixed `z`/`y` physical key mapping on German layout
+- Added German punctuation mapping and Backspace support to `dispatchLessonKey`
+- Fixed category matching for `Insekten und Spinnen`, `Dinge im Garten`, `Österreichische Speisen`
 
 ---
 
