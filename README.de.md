@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="../../releases"><img src="https://img.shields.io/github/v/release/qingr2025-cmyk/digiversum-hotkey-helper?color=0ea5e9" alt="Release"></a>
-  <a href="manifest.json"><img src="https://img.shields.io/badge/manifest-v3-16a34a" alt="Manifest V3"></a>
+  <a href="Digiversum-DOM-Helper/manifest.json"><img src="https://img.shields.io/badge/manifest-v3-16a34a" alt="Manifest V3"></a>
   <a href="README.de.md"><img src="https://img.shields.io/badge/license-All%20Rights%20Reserved-64748b" alt="License"></a>
   <a href="https://app.digiversum.at"><img src="https://img.shields.io/badge/platform-Digiversum-3b82f6" alt="Platform"></a>
 </p>
@@ -19,7 +19,7 @@
   <a href="README.md">简体中文</a> · <a href="README.en.md">English</a>
 </p>
 
-> **Dokumentationshinweis**: Die chinesische Fassung ist die ursprüngliche und maßgebliche Quelle. Die englische und deutsche Fassung wurden zu Referenzzwecken mit KI übersetzt; bei inhaltlichen Abweichungen gilt die chinesische Fassung.
+> **Dokumentationshinweis**: Die vereinfachte chinesische Fassung ist die ursprüngliche und maßgebliche Quelle. Die englische und deutsche Fassung wurden zu Referenzzwecken mit KI übersetzt; bei inhaltlichen Abweichungen gilt die vereinfachte chinesische Fassung.
 
 ---
 
@@ -60,16 +60,16 @@
 2. In ein festes Verzeichnis entpacken
 3. `edge://extensions` (bzw. `chrome://extensions`) öffnen
 4. **Entwicklermodus** aktivieren
-5. **Entpackte Erweiterung laden** anklicken und das Verzeichnis mit der `manifest.json` auswählen
+5. **Entpackte Erweiterung laden** anklicken und das Verzeichnis **`Digiversum-DOM-Helper`** auswählen (das mit der `manifest.json`)
 6. `app.digiversum.at` öffnen, Erweiterungssymbol anklicken und einstellen
 
 ### Aus dem Quellcode
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
+git clone https://github.com/qingr2025-cmyk/digiversum-hotkey-helper.git
 ```
 
-Auf der Erweiterungsseite **Entpackte Erweiterung laden** anklicken und das Verzeichnis mit der `manifest.json` auswählen.
+Die Erweiterung selbst liegt im Verzeichnis `Digiversum-DOM-Helper/`. Auf der Erweiterungsseite **Entpackte Erweiterung laden** anklicken und dieses Verzeichnis auswählen.
 
 ---
 
@@ -159,7 +159,7 @@ Popup öffnen, Häkchen entfernen, speichern.
 
 ## Berechtigungen
 
-In `manifest.json` deklariert:
+In `Digiversum-DOM-Helper/manifest.json` deklariert:
 
 | Berechtigung | Zweck |
 |---|---|
@@ -173,20 +173,21 @@ Keine Netzwerkanfrage-Berechtigung. Keine Datenübertragung an Server. Kein Zugr
 ## Dateistruktur
 
 ```text
-digiversum-helper/
-├─ icons/
-│  ├─ icon.svg
-│  ├─ icon-16.png
-│  ├─ icon-32.png
-│  ├─ icon-48.png
-│  └─ icon-128.png
-├─ manifest.json    Manifest (Version, Berechtigungen, Content-Skript)
-├─ popup.html       UI des Einstellungs-Popups
-├─ popup.js         Logik des Einstellungs-Popups
-├─ content.js       Kern-Automatik, in Seiten injiziert
-├─ README.md        Chinesische Dokumentation
-├─ README.en.md     Englische Dokumentation
-└─ README.de.md     Deutsche Dokumentation
+digiversum-hotkey-helper/
+├─ Digiversum-DOM-Helper/
+│  ├─ icons/
+│  │  ├─ icon.svg
+│  │  ├─ icon-16.png
+│  │  ├─ icon-32.png
+│  │  ├─ icon-48.png
+│  │  └─ icon-128.png
+│  ├─ manifest.json    Manifest (Version, Berechtigungen, Content-Skript)
+│  ├─ popup.html       UI des Einstellungs-Popups
+│  ├─ popup.js         Logik des Einstellungs-Popups
+│  └─ content.js       Kern-Automatik, in Seiten injiziert
+├─ README.md           Vereinfachte chinesische Dokumentation
+├─ README.en.md        Englische Dokumentation
+└─ README.de.md        Deutsche Dokumentation
 ```
 
 ---
