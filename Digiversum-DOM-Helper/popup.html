@@ -3,64 +3,97 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-  <img src="icons/icon-32.png" width="24" height="24" alt="">
-  <h1 style="margin:0;">Digiversum 设置</h1>
-  </div>
   <title>Digiversum 设置</title>
   <style>
-    :root { color-scheme: light; font-family: "Segoe UI", sans-serif; }
-    body { width: 280px; margin: 0; padding: 18px; color: #202124; }
-    h1 { margin: 0 0 14px; font-size: 17px; }
-    label { display: block; margin-bottom: 6px; font-size: 14px; }
-    input[type="number"], select { box-sizing: border-box; width: 100%; padding: 9px; font-size: 16px; }
-    .toggle { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 8px; font-size: 14px; line-height: 1.4; }
-    .toggle input { width: auto; margin: 2px 0 0; }
-    p { margin: 8px 0 14px; color: #5f6368; font-size: 12px; line-height: 1.5; }
-    button { width: 100%; padding: 10px; border: 0; border-radius: 6px; background: #1769aa; color: white; font-size: 14px; cursor: pointer; }
-    button:hover { background: #12558a; }
-    h2 { margin: 16px 0 6px; font-size: 14px; }
-    #log-output { max-height: 180px; overflow: auto; margin: 0; padding: 8px; border: 1px solid #dadce0; border-radius: 5px; background: #f8f9fa; color: #202124; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.45 Consolas, monospace; }
+    :root {
+      color-scheme: light dark;
+      --blue-top: #829eba; --blue: #557391; --blue-deep: #445d77;
+      --bg: #eef2f6; --card: #fff; --text: #1f2a36; --muted: #627181;
+      --line: #dbe3eb; --track: #c3ced9; --ok: #237a4b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #18202a; --card: #222c38; --text: #e8eef4; --muted: #9fafbf;
+        --line: #33414f; --track: #465668; --ok: #6fd19b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { width: 320px; margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; }
+    header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: linear-gradient(var(--blue-top), var(--blue)); color: #fff; }
+    h1 { margin: 0; font-size: 17px; font-weight: 600; }
+    main { padding: 12px; }
+    section { margin-bottom: 10px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+    h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+    .field { display: block; margin-bottom: 4px; }
+    input[type="number"], select { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
+    p { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; cursor: pointer; }
+    .toggle + .toggle { border-top: 1px solid var(--line); }
+    .toggle input { appearance: none; flex: none; order: 1; position: relative; width: 34px; height: 20px; margin: 0; border-radius: 10px; background: var(--track); cursor: pointer; transition: background .15s; }
+    .toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+    .toggle input:checked { background: var(--blue); }
+    .toggle input:checked::after { transform: translateX(14px); }
+    kbd { display: inline-block; min-width: 22px; margin: 0 2px; padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 5px; font: 600 12px/18px "Segoe UI", sans-serif; text-align: center; }
+    button { width: 100%; padding: 10px; border: 0; border-radius: 8px; background: var(--blue); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover { background: var(--blue-deep); }
+    :focus-visible { outline: 2px solid var(--blue-top); outline-offset: 2px; }
+    #save { margin-bottom: 10px; }
+    #log-output { height: 130px; overflow: auto; margin: 0; padding: 8px; border-radius: 7px; background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.45 Consolas, monospace; }
     .log-actions { display: flex; gap: 8px; margin-top: 8px; }
-    .log-actions button { width: 50%; padding: 8px; background: #5f6368; font-size: 12px; }
-    #status { min-height: 18px; margin-top: 10px; color: #137333; font-size: 12px; }
+    .log-actions button { padding: 6px; border: 1px solid var(--line); background: transparent; color: var(--text); font-weight: 400; font-size: 12px; }
+    .log-actions button:hover { background: var(--bg); }
+    #status { min-height: 18px; color: var(--ok); font-size: 12px; text-align: center; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
-  <h1>Digiversum 设置</h1>
-  <label for="delay">每个字符间（毫秒，控制所有游戏的输入速度）</label>
-  <input id="delay" type="number" min="0" max="2000" step="5" inputmode="numeric">
-  <label for="keyboard-layout" style="margin-top: 12px;">键盘布局</label>
-  <select id="keyboard-layout">
-    <option value="de">德语 QWERTZ（默认）</option>
-    <option value="us">美式 QWERTY</option>
-  </select>
-  <p>Wörterregen 和 Tresor 会按这个布局派发字符。德语 QWERTZ 下 Z 在物理 Y 键位置、Y 在物理 Z 键位置。</p>
-  <label class="toggle" for="key1-enabled">
-    <input id="key1-enabled" type="checkbox">
-    <span>启用按 1 输入当前段</span>
-  </label>
-  <label class="toggle" for="auto-run">
-    <input id="auto-run" type="checkbox">
-    <span>启用按 2 自动输入本次练习的所有段</span>
-  </label>
-  <label class="toggle" for="key3-enabled">
-    <input id="key3-enabled" type="checkbox">
-    <span>启用按 3 持续完成并继续下一练习</span>
-  </label>
-  <label class="toggle" for="space-stop-enabled">
-    <input id="space-stop-enabled" type="checkbox">
-    <span>启用空格停止自动运行</span>
-  </label>
-  <p>按 3 会持续运行，按空格停止。每个按键都可以单独关闭。速度范围：0–2000 毫秒；保存后会自动重新加载扩展。</p>
-  <button id="save" type="button">保存设置并重新加载扩展</button>
-  <h2>最近操作日志</h2>
-  <pre id="log-output" aria-live="polite">正在读取日志…</pre>
-  <div class="log-actions">
-    <button id="copy-log" type="button">复制日志</button>
-    <button id="clear-log" type="button">清空日志</button>
-  </div>
-  <div id="status" role="status" aria-live="polite"></div>
+  <header>
+    <img src="icons/icon-32.png" width="28" height="28" alt="">
+    <h1>Digiversum 设置</h1>
+  </header>
+  <main>
+    <section>
+      <h2>输入</h2>
+      <label class="field" for="delay">每个字符间隔（毫秒，控制所有游戏的输入速度）</label>
+      <input id="delay" type="number" min="0" max="2000" step="5" inputmode="numeric">
+      <label class="field" for="keyboard-layout" style="margin-top:10px;">键盘布局</label>
+      <select id="keyboard-layout">
+        <option value="de">德语 QWERTZ（默认）</option>
+        <option value="us">美式 QWERTY</option>
+      </select>
+      <p>Wörterregen 和 Tresor 会按这个布局派发字符。德语 QWERTZ 下 Z 在物理 Y 键位置、Y 在物理 Z 键位置。</p>
+    </section>
+    <section>
+      <h2>快捷键</h2>
+      <label class="toggle" for="key1-enabled">
+        <input id="key1-enabled" type="checkbox">
+        <span>按 <kbd>1</kbd> 输入当前段</span>
+      </label>
+      <label class="toggle" for="auto-run">
+        <input id="auto-run" type="checkbox">
+        <span>按 <kbd>2</kbd> 输入本次练习的所有段</span>
+      </label>
+      <label class="toggle" for="key3-enabled">
+        <input id="key3-enabled" type="checkbox">
+        <span>按 <kbd>3</kbd> 持续完成并继续下一练习</span>
+      </label>
+      <label class="toggle" for="space-stop-enabled">
+        <input id="space-stop-enabled" type="checkbox">
+        <span>按 <kbd>空格</kbd> 停止自动运行</span>
+      </label>
+      <p>速度范围：0–2000 毫秒。保存后会自动重新加载扩展。</p>
+    </section>
+    <button id="save" type="button">保存设置并重新加载扩展</button>
+    <section>
+      <h2>最近操作日志</h2>
+      <pre id="log-output" aria-live="polite">正在读取日志…</pre>
+      <div class="log-actions">
+        <button id="copy-log" type="button">复制日志</button>
+        <button id="clear-log" type="button">清空日志</button>
+      </div>
+    </section>
+    <div id="status" role="status" aria-live="polite"></div>
+  </main>
   <script src="popup.js"></script>
 </body>
 </html>
