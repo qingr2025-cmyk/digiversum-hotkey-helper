@@ -59,6 +59,22 @@
     input[type="number"], select, #log-output, .log-actions button { border-radius: 10px; }
     kbd { border-radius: 7px; }
     section, button, input[type="number"], select, #log-output, kbd { corner-shape: superellipse(1.5); }
+    /* 小号开关 */
+    .toggle input { width: 28px; height: 16px; border-radius: 8px; }
+    .toggle input::after { width: 12px; height: 12px; }
+    .toggle input:checked::after { transform: translateX(12px); }
+    /* 固定小窗口 + 细滚动条 */
+    html, body { width: 280px; height: 440px; overflow: hidden; }
+    body { display: flex; flex-direction: column; font-size: 12px; }
+    header { flex: none; padding: 9px 12px; }
+    header img { width: 22px; height: 22px; }
+    h1 { font-size: 14px; }
+    main { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
+    section { margin-bottom: 8px; padding: 10px; }
+    .toggle { margin-right: -10px; padding: 6px 10px 6px 0; }
+    #log-output { height: 90px; }
+    main::-webkit-scrollbar, #log-output::-webkit-scrollbar { width: 5px; }
+    main::-webkit-scrollbar-thumb, #log-output::-webkit-scrollbar-thumb { background: var(--track); border-radius: 3px; }
   </style>
 </head>
 <body>
