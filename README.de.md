@@ -83,19 +83,6 @@ Die Erweiterung selbst liegt im Verzeichnis `Digiversum-DOM-Helper/`. Auf der Er
 4. **Leertaste** drücken zum Stoppen
 5. Im Protokoll Fortschritt, bestandene Level und Fehler prüfen
 
-### Empfohlene Verzögerungen
-
-| Szenario | Wert (ms) |
-|---|---|
-| Reguläre Textübungen | 40–60 |
-| Neue-Tasten-Übungen | 60 |
-| Wörterregen | 20–40 |
-| Duell / Rennen | 15–30 |
-| Tresor | 80–120 |
-| Blitzwissen | 10–25 |
-
-Der Wert aus **Verzögerung zwischen Zeichen (ms)** wird direkt verwendet. Duell / Rennen erzwingen mindestens 15 ms.
-
 ---
 
 ## Tastaturlayout
