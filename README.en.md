@@ -83,19 +83,6 @@ The extension itself lives in the `Digiversum-DOM-Helper/` directory. In the ext
 4. Press **Space** to stop
 5. Check the activity log for progress, levels passed, and errors
 
-### Suggested delays
-
-| Scenario | Value (ms) |
-|---|---|
-| Regular text exercises | 40–60 |
-| New-key exercises | 60 |
-| Wörterregen | 20–40 |
-| Duell / Rennen | 15–30 |
-| Tresor | 80–120 |
-| Blitzwissen | 10–25 |
-
-The value in **Delay between characters (ms)** is used as-is. Duell / Rennen enforce a 15 ms minimum.
-
 ---
 
 ## Keyboard layout
