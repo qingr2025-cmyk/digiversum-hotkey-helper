@@ -18,7 +18,7 @@
       }
     }
     * { box-sizing: border-box; }
-    body { width: 320px; margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; }
+    body { width: 320px; margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif; }
     header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: linear-gradient(var(--blue-top), var(--blue)); color: #fff; }
     h1 { margin: 0; font-size: 17px; font-weight: 600; }
     main { padding: 12px; }
@@ -44,6 +44,21 @@
     .log-actions button:hover { background: var(--bg); }
     #status { min-height: 18px; color: var(--ok); font-size: 12px; text-align: center; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    /* Apple 风格线条 */
+    :root { --line: rgba(60,60,67,.29); }
+    @media (prefers-color-scheme: dark) { :root { --line: rgba(84,84,88,.65); } }
+    section { border: 0; }
+    .toggle + .toggle { border-top: 0; }
+    .toggle { margin-right: -12px; padding-right: 12px; }
+    .toggle + .toggle { background: linear-gradient(var(--line), var(--line)) top / 100% .5px no-repeat; }
+    input[type="number"], select, .log-actions button { border-width: .5px; }
+    kbd { border-width: .5px; box-shadow: 0 1px 1px rgba(0,0,0,.18); }
+    /* Apple 风格连续圆角（近似） */
+    section { border-radius: 16px; }
+    button { border-radius: 12px; }
+    input[type="number"], select, #log-output, .log-actions button { border-radius: 10px; }
+    kbd { border-radius: 7px; }
+    section, button, input[type="number"], select, #log-output, kbd { corner-shape: superellipse(1.5); }
   </style>
 </head>
 <body>
