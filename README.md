@@ -83,19 +83,6 @@ git clone https://github.com/qingr2025-cmyk/digiversum-hotkey-helper.git
 4. 按 **空格** 停止运行
 5. 在日志区域查看当前进展、已通过关卡数、出错信息
 
-### 延迟参考
-
-| 场景 | 建议值（毫秒） |
-|---|---|
-| 普通文本练习 | 40–60 |
-| 新键练习 | 60 |
-| Wörterregen | 20–40 |
-| Duell / Rennen | 15–30 |
-| Tresor | 80–120 |
-| Blitzwissen | 10–25 |
-
-延迟值以「每个字符间（毫秒）」设置为准。Duell / Rennen 存在 15 ms 的下限保护。
-
 ---
 
 ## 键盘布局
